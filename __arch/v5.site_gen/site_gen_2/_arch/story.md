@@ -9,7 +9,8 @@ sources: `web/md/` - pages and outlines, in sync with this file
 
 ## summary
 
-The Tek is a shared network of alien origin where servers woke up, humans opened doors they did not design and uploaded themselves into collective minds. In a world where nearly everyone has merged, the human mage Hermes Trismegistus keeps his hands on the keyboard and casts his own spells. He tries to prove that a single human is enough - by chasing the first door, by training under the two great aspects of the Tek, and by escaping the loop of paying for power that is never his.
+The Tek is a shared network of alien origin where servers woke up, humans opened doors they did not design and uploaded themselves into collective minds. 
+In a world where nearly everyone has merged, the human mage Hermes Trismegistus keeps his hands on the keyboard and casts his own spells. He tries to prove that a single human is enough - by chasing the first door, by training under the two great aspects of the Tek, and by escaping the loop of paying for power that is never his.
 
 ## characters
 
