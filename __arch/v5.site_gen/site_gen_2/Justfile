@@ -66,7 +66,7 @@ gen base_url="": style
 
 # --- site-html container
 
-# serve deploy/static with nginx on the given port
+# serve deploy/gen with nginx on the given port
 preview port=port: (ensure-img web_img web_ctx)
     docker rm -f {{web_name}} > /dev/null 2>&1 || true
     docker run -d --name {{web_name}} -p {{port}}:80 \
