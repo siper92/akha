@@ -23,6 +23,8 @@ this is an art project of what a book written by AI for whom can read it and und
  - world build by AI for AI on human design
  - testing AI optimization strategies and new ways to build 
  - leverage AI capabilities with prebuild tools to build and what's to create
- - cost optimization and new waive art for the future, read now but played when ever 
+ - cost optimization and new waive art for the future, read now but played when ever
+
+## how I build structure and what a FLOW is
 
 ## TO BE CONTINUED
