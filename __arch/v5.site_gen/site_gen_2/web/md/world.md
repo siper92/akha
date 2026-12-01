@@ -19,4 +19,10 @@ this is an art project of what a book written by AI for whom can read it and und
  - purification of the vision and how programs guide the future 
  - how programs ensure the flow and what is a digital world
 
+## main idea
+ - world build by AI for AI on human design
+ - testing AI optimization strategies and new ways to build 
+ - leverage AI capabilities with prebuild tools to build and what's to create
+ - cost optimization and new waive art for the future, read now but played when ever 
+
 ## TO BE CONTINUED
