@@ -152,6 +152,7 @@ type FlowMachine[S ServiceProvider] interface {
 // ---------------------------------------------------------------------
 
 type FlowStep[S ServiceProvider, D DataStore] interface {
+	ID() StepID
 	Execute(ctx context.Context, s S, d D) (Result, error)
 }
 

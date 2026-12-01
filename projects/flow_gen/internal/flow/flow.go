@@ -13,7 +13,7 @@ const (
 
 type BasicFlow struct {
 	runID     string
-	steps     []FlowStep[FlowService, DataStore]
+	steps     map[StepID]FlowStep[FlowService, DataStore]
 	stepGraph StepGraph
 	startStep StepID
 	name      string
@@ -21,21 +21,24 @@ type BasicFlow struct {
 
 type NewFLowParams struct {
 	Name      string
+	Steps     []FlowStep[FlowService, DataStore]
 	StartStep StepID
+	StepGraph StepGraph
 }
 
 func NewBasicFlow(p NewFLowParams) *BasicFlow {
+	var stepsMap = make(map[StepID]FlowStep[FlowService, DataStore])
+	for _, step := range p.Steps {
+		stepsMap[step.ID()] = step
+	}
+
 	return &BasicFlow{
-		startStep: p.StartStep,
 		name:      p.Name,
 		runID:     time.Now().Format(dataIDFormat),
+		startStep: p.StartStep,
+		steps:     stepsMap,
+		stepGraph: p.StepGraph,
 	}
-}
-
-func (b *BasicFlow) Init(steps []FlowStep[FlowService, DataStore], stepGraph StepGraph) {
-	b.runID = time.Now().Format(dataIDFormat)
-	b.steps = steps
-	b.stepGraph = stepGraph
 }
 
 func (b *BasicFlow) Run(ctx context.Context) FlowResult {

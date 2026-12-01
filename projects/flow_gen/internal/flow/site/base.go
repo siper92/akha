@@ -9,6 +9,8 @@ import (
 	"github.com/siper92/akha/projects/flow_gen/internal/parse"
 )
 
+var ErrAsk = errors.New("task failed")
+
 type Data struct {
 	Input    string
 	Clarify  string
@@ -24,8 +26,6 @@ const (
 	TasksStepID     flow.StepID = "tasks"
 	ImplementStepID flow.StepID = "implement"
 )
-
-var ErrAsk = errors.New("ask failed")
 
 func getSiteFS() (fs.FS, error) {
 	task, err := fs.Sub(flow_gen.Steps, "steps/site")

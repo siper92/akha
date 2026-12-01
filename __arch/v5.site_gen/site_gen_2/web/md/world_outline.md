@@ -1,16 +1,12 @@
 # world - outline
 
 page: `world.md` (index, served at `/`)
-title: Tek the big world to be
-subtitle: A world shared by people and machines
+title: the world of the future and AI unity in man + entity with in
+subtitle: the unity of creation in what will is
 
 ## idea
 
-a work in witch human control avatars and the collapse of the sol and the idea of god
-the unity of energy and the quantum result of the world - levers of power and energy transmutation (energy unit cost per result or leverage)
-- the freedom of people and the unity of all creation
-- alien contact and the quantum leap of the anthena
-- control of people for opinion and flow of human capital
+
 
 ## inspiration
 
