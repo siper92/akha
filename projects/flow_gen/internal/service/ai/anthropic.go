@@ -96,7 +96,7 @@ func (c *conversation) exec(ctx context.Context) error {
 		if err != nil {
 			return fmt.Errorf("ai: message: %w", err)
 		}
-		debug.Debugger().Log("ai: round %d stop=%s", round+1, msg.StopReason)
+		debug.Debug("ai: round %d stop=%s", round+1, msg.StopReason)
 
 		switch msg.StopReason {
 		case anthropic.StopReasonRefusal:
@@ -205,16 +205,16 @@ func (c *conversation) callTools(ctx context.Context, msg *anthropic.Message) []
 func (c *conversation) call(ctx context.Context, use anthropic.ToolUseBlock) anthropic.ContentBlockParamUnion {
 	tool, ok := c.tools[use.Name]
 	if !ok {
-		debug.Debugger().Log("ai: tool %s unknown", use.Name)
+		debug.Warn("ai: tool %s unknown", use.Name)
 		return anthropic.NewToolResultBlock(use.ID, "unknown tool: "+use.Name, true)
 	}
 
 	result, err := tool.Call(ctx, use.Input)
 	if err != nil {
-		debug.Debugger().Log("ai: tool %s failed: %v", use.Name, err)
+		debug.Warn("ai: tool %s failed: %v", use.Name, err)
 		return anthropic.NewToolResultBlock(use.ID, err.Error(), true)
 	}
 
-	debug.Debugger().Log("ai: tool %s ok: %d bytes", use.Name, len(result))
+	debug.Debug("ai: tool %s ok: %d bytes", use.Name, len(result))
 	return anthropic.NewToolResultBlock(use.ID, result, false)
 }

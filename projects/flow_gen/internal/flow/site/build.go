@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/siper92/akha/projects/flow_gen/internal/cfg"
+	"github.com/siper92/akha/projects/flow_gen/internal/debug"
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	db_sdk "github.com/siper92/akha/projects/flow_gen/internal/sdk/db-sdk"
 	"github.com/siper92/akha/projects/flow_gen/internal/service"
@@ -36,7 +37,6 @@ type Params struct {
 	AI       ai.Client
 	Input    string
 	FlowName string
-	Warn     func(format string, args ...any)
 }
 
 type BuildSiteFlow struct {
@@ -52,9 +52,9 @@ func NewSiteBuildFlow(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 		case err == nil:
 			return b, nil
 		case errors.Is(err, db.ErrNotFound):
-			p.Warn("flow %s was not found, a new flow is started", p.FlowName)
+			debug.Warn("flow %s was not found, a new flow is started", p.FlowName)
 		case errors.Is(err, ErrFlowData):
-			p.Warn("flow %s can't be continued (%v), a new flow is started", p.FlowName, err)
+			debug.Warn("flow %s can't be continued (%v), a new flow is started", p.FlowName, err)
 		default:
 			return nil, err
 		}

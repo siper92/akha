@@ -5,9 +5,26 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"slices"
+	"strings"
 	"sync/atomic"
 
 	"github.com/spf13/viper"
+)
+
+const (
+	DebugOutputStdout = "stdout"
+	DebugOutputFile   = "file"
+
+	DebugLevelDebug = "debug"
+	DebugLevelInfo  = "info"
+	DebugLevelWarn  = "warn"
+	DebugLevelError = "error"
+)
+
+var (
+	debugOutputs = []string{DebugOutputStdout, DebugOutputFile}
+	debugLevels  = []string{DebugLevelDebug, DebugLevelInfo, DebugLevelWarn, DebugLevelError}
 )
 
 const (
@@ -20,6 +37,8 @@ const (
 	keyModel         = "model"
 	keyMaxTokens     = "max_tokens"
 	keyMaxToolRounds = "max_tool_rounds"
+	keyDebugOutput   = "debug_output"
+	keyDebugLevel    = "debug_level"
 
 	envAPIKey = "ANTHROPIC_API_KEY"
 
@@ -29,6 +48,8 @@ const (
 	defaultModel         = "claude-opus-5-5"
 	defaultMaxTokens     = 64000
 	defaultMaxToolRounds = 50
+	defaultDebugOutput   = DebugOutputStdout
+	defaultDebugLevel    = DebugLevelInfo
 )
 
 var ErrInvalid = errors.New("cfg: invalid value")
@@ -43,6 +64,8 @@ type Config struct {
 	Model           string
 	MaxTokens       int64
 	MaxToolRounds   int
+	DebugOutput     string
+	DebugLevel      string
 }
 
 func Load(path string) (*Config, error) {
@@ -67,6 +90,12 @@ func Load(path string) (*Config, error) {
 	if c.MaxToolRounds <= 0 {
 		return nil, fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxToolRounds)
 	}
+	if !slices.Contains(debugOutputs, c.DebugOutput) {
+		return nil, fmt.Errorf("%w: %s must be one of %s", ErrInvalid, keyDebugOutput, strings.Join(debugOutputs, ", "))
+	}
+	if !slices.Contains(debugLevels, c.DebugLevel) {
+		return nil, fmt.Errorf("%w: %s must be one of %s", ErrInvalid, keyDebugLevel, strings.Join(debugLevels, ", "))
+	}
 
 	current.Store(c)
 	return c, nil
@@ -88,6 +117,8 @@ func newViper() *viper.Viper {
 	v.SetDefault(keyModel, defaultModel)
 	v.SetDefault(keyMaxTokens, defaultMaxTokens)
 	v.SetDefault(keyMaxToolRounds, defaultMaxToolRounds)
+	v.SetDefault(keyDebugOutput, defaultDebugOutput)
+	v.SetDefault(keyDebugLevel, defaultDebugLevel)
 	_ = v.BindEnv(keyAPIKey, envAPIKey)
 
 	return v
@@ -102,6 +133,8 @@ func fromViper(v *viper.Viper) *Config {
 		Model:           v.GetString(keyModel),
 		MaxTokens:       v.GetInt64(keyMaxTokens),
 		MaxToolRounds:   v.GetInt(keyMaxToolRounds),
+		DebugOutput:     strings.ToLower(v.GetString(keyDebugOutput)),
+		DebugLevel:      strings.ToLower(v.GetString(keyDebugLevel)),
 	}
 }
 

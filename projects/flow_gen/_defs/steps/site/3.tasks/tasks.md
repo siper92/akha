@@ -27,6 +27,36 @@ based on the plan create stories and steps describing how it will be implemented
     - create folder and files structure 
     - very short description of the content
 
+# @site_types
+use the site type stated in the plan and order the stories for it
+- single_page: one page site with static html, css and js
+  - css variables, page structure, sections and content, js behaviour
+- multi_page: multiple statically generated pages, served with nginx or a similar server
+  - config and layout, css variables and styles, MD content, js behaviour, go build script, README.md
+  - content is inserted from a data source, MD files by default
+- backend: site with a server and data from a DB
+  - sqlite3 schema, sqlc config and queries, config and commands, gin routes and handlers, html pages, css and js, README.md
+
+# @rules
+- allowed languages: go, html, css, js
+  - MD is allowed only as content
+  - SQL is allowed only as the sqlc schema and queries
+- allowed go frameworks: gin, cobra, viper, sqlc
+- the DB is always sqlite3
+- js is pure, without frameworks or libraries
+- css is pure, without frameworks or libraries
+  - always use variables for colors, fonts, sizes and spacing
+- anything not listed is forbidden
+- when the plan asks for something that is not allowed, replace it with the allowed equivalent and state it in the task definition
+- every task definition includes
+  - the site type
+  - the paths of the files it creates or changes, relative to the site root
+  - the languages and frameworks it uses
+  - the constraints that apply to it
+- a file is created in one task before other tasks use it
+- don't create tasks that run commands, only files can be created or changed
+- don't create tasks for code that sqlc generates
+
 # @answers
 ## @format
 ````json
