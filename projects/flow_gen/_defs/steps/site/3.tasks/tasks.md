@@ -29,10 +29,6 @@ based on the plan create stories and steps describing how it will be implemented
 
 # @answers
 ## @format
-````
-# @<task_id_label>: <task_name>
-<task_description>
-````
-where @<task_id_label> is shorthand of the title
+````json
 
-# Important: keep the task title format: `# @<task_id_label>: <task_name>`
+````

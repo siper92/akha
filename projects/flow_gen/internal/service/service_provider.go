@@ -1,11 +1,12 @@
-package flow
+package service
 
 import (
+	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/ai"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/vfs"
 )
 
-var _ ServiceProvider = (*FlowService)(nil)
+var _ flow.ServiceProvider = (*FlowService)(nil)
 
 type FlowService struct {
 	ai ai.Client
@@ -21,4 +22,9 @@ func (f FlowService) Service(name string) (any, bool) {
 	default:
 		return nil, false
 	}
+}
+
+func NewFlowService() *FlowService {
+	// @TODO: implement new service provider init
+	panic("implement me")
 }

@@ -29,9 +29,18 @@ type Schema struct {
 	Required   []string
 }
 
+type AIModelLevel string
+
+const (
+	AIModelLevelBasic    AIModelLevel = "basic"
+	AIModelLevelAdvanced AIModelLevel = "advanced"
+	AIModelLevelExpert   AIModelLevel = "expert"
+)
+
 type Request struct {
 	System string
 	Prompt string
+	Model  AIModelLevel
 	Tools  []Tool
 }
 

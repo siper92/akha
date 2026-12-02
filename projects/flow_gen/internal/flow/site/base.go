@@ -11,15 +11,6 @@ import (
 
 var ErrAsk = errors.New("task failed")
 
-type Data struct {
-	Input    string
-	Clarify  string
-	Plan     string
-	Tasks    flow.TaskPlan
-	TasksRaw string
-	StoryIDs []int64
-}
-
 const (
 	ClarifyStepID   flow.StepID = "clarify"
 	PlanStepID      flow.StepID = "plan"
@@ -36,15 +27,15 @@ func getSiteFS() (fs.FS, error) {
 	return task, nil
 }
 
-func GetClarifyDef(s Data) (*parse.MDFlowStep, error) {
+func GetClarifyDef(s BuildData) (*parse.MDFlowStep, error) {
 	return readStepDef("1.clarify/clarify.md")
 }
 
-func GetPlanDef(s Data) (*parse.MDFlowStep, error) {
+func GetPlanDef(s BuildData) (*parse.MDFlowStep, error) {
 	return readStepDef("2.plan/plan.md")
 }
 
-func GetTaskDef(s Data) (*parse.MDFlowStep, error) {
+func GetTaskDef(s BuildData) (*parse.MDFlowStep, error) {
 	return readStepDef("3.tasks/tasks.md")
 }
 
@@ -62,7 +53,7 @@ func readStepDef(path string) (*parse.MDFlowStep, error) {
 	return parse.Parse(string(b))
 }
 
-var SiteFlowGraph = map[flow.StepID]map[flow.Outcome]flow.Transition{
+var siteFlowGraph = map[flow.StepID]map[flow.Outcome]flow.Transition{
 	ClarifyStepID: {
 		flow.OutcomeOK: {
 			Next: PlanStepID,

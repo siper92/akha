@@ -18,10 +18,12 @@ func NewDisk(dir string) (*Disk, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, fmt.Errorf("vfs: create %s: %w", dir, err)
 	}
+
 	root, err := os.OpenRoot(dir)
 	if err != nil {
 		return nil, fmt.Errorf("vfs: open %s: %w", dir, err)
 	}
+
 	return &Disk{root: root}, nil
 }
 
@@ -34,6 +36,7 @@ func (d *Disk) ReadFile(_ context.Context, name string) (string, error) {
 	if err != nil {
 		return "", notFound(name, err)
 	}
+
 	return string(content), nil
 }
 
