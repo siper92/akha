@@ -22,7 +22,7 @@ var (
 func Debugger() DebuggerService {
 	once.Do(func() {
 		debugger = newFileLogger(
-			filepath.Join(cfg.GetCacheDir(), "debug"))
+			filepath.Join(cfg.Get().CacheDir, "debug"))
 	})
 
 	return debugger
@@ -43,18 +43,18 @@ func (l *fileLogger) Log(format string, args ...any) {
 	line := fmt.Sprintf(format, args...)
 	fmt.Println(line)
 
-	_ = l.LogFile("debug.log", line)
+	_ = l.LogFile("debug.log", "%s", line)
 }
 
 func (l *fileLogger) LogFile(name string, format string, args ...any) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
-	if err := os.MkdirAll(filepath.Dir(l.path), 0o755); err != nil {
+	filePath := filepath.Join(l.path, name)
+	if err := os.MkdirAll(filepath.Dir(filePath), 0o755); err != nil {
 		return err
 	}
 
-	filePath := filepath.Join(l.path, name)
 	file, err := os.OpenFile(filePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {
 		return err

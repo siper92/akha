@@ -4,13 +4,16 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"time"
 )
 
 var (
-	ErrRefused   = errors.New("ai: request refused")
-	ErrTruncated = errors.New("ai: response hit max tokens")
-	ErrMaxRounds = errors.New("ai: max tool rounds reached")
-	ErrBadInput  = errors.New("ai: bad tool input")
+	ErrRefused       = errors.New("ai: request refused")
+	ErrTruncated     = errors.New("ai: response hit max tokens")
+	ErrContextWindow = errors.New("ai: context window exceeded")
+	ErrMaxRounds     = errors.New("ai: max tool rounds reached")
+	ErrBadInput      = errors.New("ai: bad tool input")
+	ErrUnknownLevel  = errors.New("ai: unknown model level")
 )
 
 type Client interface {
@@ -37,14 +40,26 @@ const (
 	AIModelLevelExpert   AIModelLevel = "expert"
 )
 
+type Usage struct {
+	InputTokens      int64
+	OutputTokens     int64
+	CacheReadTokens  int64
+	CacheWriteTokens int64
+}
+
 type Request struct {
 	System string
 	Prompt string
 	Model  AIModelLevel
 	Tools  []Tool
+	Format map[string]any
 }
 
 type Response struct {
 	Text      string
+	Model     string
 	ToolCalls int
+	Rounds    int
+	Usage     Usage
+	Duration  time.Duration
 }

@@ -9,45 +9,54 @@ import (
 	"time"
 )
 
-type FlowProject struct {
-	ID          int64     `json:"id"`
-	DesignFlow  string    `json:"design_flow"`
-	ClarifyPath string    `json:"clarify_path"`
-	PlanPath    string    `json:"plan_path"`
-	Meta        string    `json:"meta"`
-	CreatedAt   time.Time `json:"created_at"`
+type FlowRun struct {
+	ID        int64        `json:"id"`
+	Name      string       `json:"name"`
+	Status    string       `json:"status"`
+	Error     string       `json:"error"`
+	StartTime time.Time    `json:"start_time"`
+	EndTime   sql.NullTime `json:"end_time"`
 }
 
-type FlowRun struct {
-	ID         int64        `json:"id"`
-	ProjectID  int64        `json:"project_id"`
-	Status     string       `json:"status"`
-	StartedAt  time.Time    `json:"started_at"`
-	FinishedAt sql.NullTime `json:"finished_at"`
+type FlowStep struct {
+	ID             int64        `json:"id"`
+	FlowRunID      int64        `json:"flow_run_id"`
+	StepID         string       `json:"step_id"`
+	InputFilePath  string       `json:"input_file_path"`
+	OutputFilePath string       `json:"output_file_path"`
+	Status         string       `json:"status"`
+	Error          string       `json:"error"`
+	StartTime      time.Time    `json:"start_time"`
+	EndTime        sql.NullTime `json:"end_time"`
 }
 
 type FlowStory struct {
-	ID          int64        `json:"id"`
-	RunID       int64        `json:"run_id"`
-	FilePath    string       `json:"file_path"`
-	StoryKey    string       `json:"story_key"`
-	Description string       `json:"description"`
-	Status      string       `json:"status"`
-	StartedAt   time.Time    `json:"started_at"`
-	FinishedAt  sql.NullTime `json:"finished_at"`
-	RunTimeMs   int64        `json:"run_time_ms"`
+	ID              int64  `json:"id"`
+	FlowRunID       int64  `json:"flow_run_id"`
+	Position        int64  `json:"position"`
+	StoryName       string `json:"story_name"`
+	StoryDefinition string `json:"story_definition"`
+	StoryAim        string `json:"story_aim"`
 }
 
 type FlowTask struct {
-	ID        int64     `json:"id"`
-	StoryID   int64     `json:"story_id"`
-	Position  int64     `json:"position"`
-	TaskKey   string    `json:"task_key"`
-	Label     string    `json:"label"`
-	Content   string    `json:"content"`
-	Status    string    `json:"status"`
-	Error     string    `json:"error"`
-	Attempts  int64     `json:"attempts"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID             int64  `json:"id"`
+	FlowRunID      int64  `json:"flow_run_id"`
+	StoryID        int64  `json:"story_id"`
+	Position       int64  `json:"position"`
+	TaskName       string `json:"task_name"`
+	TaskDefinition string `json:"task_definition"`
+	TaskStatus     string `json:"task_status"`
+	Error          string `json:"error"`
+	Attempts       int64  `json:"attempts"`
+}
+
+type Metric struct {
+	ID          int64         `json:"id"`
+	FlowRunID   int64         `json:"flow_run_id"`
+	StepID      string        `json:"step_id"`
+	TaskID      sql.NullInt64 `json:"task_id"`
+	MetricName  string        `json:"metric_name"`
+	MetricValue float64       `json:"metric_value"`
+	CreatedAt   time.Time     `json:"created_at"`
 }

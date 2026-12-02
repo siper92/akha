@@ -6,36 +6,22 @@ import (
 
 var _ flow.DataStore = (*BuildData)(nil)
 
+var (
+	InputKey     = flow.NewKey[string]("input")
+	ClarifyKey   = flow.NewKey[string]("clarify")
+	PlanKey      = flow.NewKey[string]("plan")
+	TasksKey     = flow.NewKey[flow.TaskPlan]("tasks")
+	TasksRawKey  = flow.NewKey[string]("tasks_raw")
+	ImplementKey = flow.NewKey[string]("implement")
+)
+
 type BuildData struct {
-	Input    string
-	Clarify  string
-	Plan     string
-	Tasks    flow.TaskPlan
-	TasksRaw string
-	StoryIDs []int64
+	*flow.MemDataStore
+	RunID int64
 }
 
-func (d BuildData) Get(key string) (any, bool) {
-	//TODO implement me
-	panic("implement me")
-}
-
-func (d BuildData) Has(key string) bool {
-	//TODO implement me
-	panic("implement me")
-}
-
-func (d BuildData) Keys() []string {
-	//TODO implement me
-	panic("implement me")
-}
-
-func (d BuildData) Set(key string, value any) {
-	//TODO implement me
-	panic("implement me")
-}
-
-func (d BuildData) Delete(key string) {
-	//TODO implement me
-	panic("implement me")
+func NewBuildData(runID int64, input string) *BuildData {
+	d := &BuildData{MemDataStore: flow.NewMemDataStore(), RunID: runID}
+	InputKey.Set(d, input)
+	return d
 }

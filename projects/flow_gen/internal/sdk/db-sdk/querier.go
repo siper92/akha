@@ -9,13 +9,23 @@ import (
 )
 
 type Querier interface {
-	InsertFlowProject(ctx context.Context, designFlow string) (int64, error)
-	InsertFlowRun(ctx context.Context, projectID int64) (int64, error)
+	DeleteFlowStories(ctx context.Context, flowRunID int64) error
+	DeleteFlowTasks(ctx context.Context, flowRunID int64) error
+	FinishFlowRun(ctx context.Context, arg FinishFlowRunParams) error
+	FinishFlowStep(ctx context.Context, arg FinishFlowStepParams) error
+	FinishFlowTask(ctx context.Context, arg FinishFlowTaskParams) error
+	GetFlowRunByName(ctx context.Context, name string) (FlowRun, error)
+	InsertFlowRun(ctx context.Context, name string) (FlowRun, error)
 	InsertFlowStory(ctx context.Context, arg InsertFlowStoryParams) (int64, error)
 	InsertFlowTask(ctx context.Context, arg InsertFlowTaskParams) (int64, error)
+	InsertMetric(ctx context.Context, arg InsertMetricParams) error
+	ListFlowSteps(ctx context.Context, flowRunID int64) ([]FlowStep, error)
+	ListFlowStories(ctx context.Context, flowRunID int64) ([]FlowStory, error)
 	ListFlowTasksByStory(ctx context.Context, storyID int64) ([]FlowTask, error)
-	SelectFlowStories(ctx context.Context) error
-	UpdateFlowTaskStatus(ctx context.Context, arg UpdateFlowTaskStatusParams) error
+	ListMetrics(ctx context.Context, flowRunID int64) ([]Metric, error)
+	ReopenFlowRun(ctx context.Context, id int64) error
+	StartFlowStep(ctx context.Context, arg StartFlowStepParams) error
+	StartFlowTask(ctx context.Context, id int64) error
 }
 
 var _ Querier = (*Queries)(nil)

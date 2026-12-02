@@ -1,19 +1,126 @@
 package cfg
 
-const (
-	cacheDir      = ".cache"
-	workDir       = "workspace"
-	model         = "claude-opus-5-5"
-	maxTokens     = 16000
-	maxToolRounds = 20
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"sync/atomic"
+
+	"github.com/spf13/viper"
 )
 
-func GetCacheDir() string { return cacheDir }
+const (
+	defaultFile = ".env"
 
-func GetWorkDir() string { return workDir }
+	keyCacheDir      = "cache_dir"
+	keyDB            = "db"
+	keyOutputDir     = "output_dir"
+	keyAPIKey        = "anthropic_api_key"
+	keyModel         = "model"
+	keyMaxTokens     = "max_tokens"
+	keyMaxToolRounds = "max_tool_rounds"
 
-func GetModel() string { return model }
+	envAPIKey = "ANTHROPIC_API_KEY"
 
-func GetMaxTokens() int64 { return maxTokens }
+	defaultCacheDir      = "_env/.cache"
+	defaultDB            = "_env/flow_gen.db"
+	defaultOutputDir     = "_env/output"
+	defaultModel         = "claude-opus-5-5"
+	defaultMaxTokens     = 64000
+	defaultMaxToolRounds = 50
+)
 
-func GetMaxToolRounds() int { return maxToolRounds }
+var ErrInvalid = errors.New("cfg: invalid value")
+
+var current atomic.Pointer[Config]
+
+type Config struct {
+	CacheDir        string
+	DB              string
+	OutputDir       string
+	AnthropicAPIKey string
+	Model           string
+	MaxTokens       int64
+	MaxToolRounds   int
+}
+
+func Load(path string) (*Config, error) {
+	v := newViper()
+
+	file, err := resolveFile(path)
+	if err != nil {
+		return nil, err
+	}
+	if file != "" {
+		v.SetConfigFile(file)
+		v.SetConfigType("dotenv")
+		if err := v.ReadInConfig(); err != nil {
+			return nil, fmt.Errorf("cfg: read %s: %w", file, err)
+		}
+	}
+
+	c := fromViper(v)
+	if c.MaxTokens <= 0 {
+		return nil, fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxTokens)
+	}
+	if c.MaxToolRounds <= 0 {
+		return nil, fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxToolRounds)
+	}
+
+	current.Store(c)
+	return c, nil
+}
+
+func Get() *Config {
+	if c := current.Load(); c != nil {
+		return c
+	}
+
+	return fromViper(newViper())
+}
+
+func newViper() *viper.Viper {
+	v := viper.New()
+	v.SetDefault(keyCacheDir, defaultCacheDir)
+	v.SetDefault(keyDB, defaultDB)
+	v.SetDefault(keyOutputDir, defaultOutputDir)
+	v.SetDefault(keyModel, defaultModel)
+	v.SetDefault(keyMaxTokens, defaultMaxTokens)
+	v.SetDefault(keyMaxToolRounds, defaultMaxToolRounds)
+	_ = v.BindEnv(keyAPIKey, envAPIKey)
+
+	return v
+}
+
+func fromViper(v *viper.Viper) *Config {
+	return &Config{
+		CacheDir:        v.GetString(keyCacheDir),
+		DB:              v.GetString(keyDB),
+		OutputDir:       v.GetString(keyOutputDir),
+		AnthropicAPIKey: v.GetString(keyAPIKey),
+		Model:           v.GetString(keyModel),
+		MaxTokens:       v.GetInt64(keyMaxTokens),
+		MaxToolRounds:   v.GetInt(keyMaxToolRounds),
+	}
+}
+
+func resolveFile(path string) (string, error) {
+	if path != "" {
+		if _, err := os.Stat(path); err != nil {
+			return "", fmt.Errorf("cfg: config file: %w", err)
+		}
+		return path, nil
+	}
+
+	_, err := os.Stat(defaultFile)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", nil
+	}
+
+	if err != nil {
+		return "", fmt.Errorf("cfg: config file: %w", err)
+	}
+
+	return defaultFile, nil
+}

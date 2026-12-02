@@ -15,6 +15,7 @@ var (
 	ErrServiceNotFound = errors.New("flow: service not found")
 	ErrServiceType     = errors.New("flow: service has unexpected type")
 	ErrStepNotFound    = errors.New("flow: step not found")
+	ErrStepFailed      = errors.New("flow: step failed")
 	ErrAmbiguous       = errors.New("flow: more than one transition matched")
 )
 
@@ -166,4 +167,4 @@ type FlowTask[In, Out any] interface {
 
 type FlowTaskFunc[In, Out any] func(ctx context.Context, in In) (Out, error)
 
-func (f FlowTaskFunc[In, Out]) Execute(ctx context.Context, in In) (Out, error) { return f(ctx, in) }
+func (f FlowTaskFunc[In, Out]) Process(ctx context.Context, in In) (Out, error) { return f(ctx, in) }

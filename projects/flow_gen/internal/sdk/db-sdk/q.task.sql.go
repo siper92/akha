@@ -9,48 +9,64 @@ import (
 	"context"
 )
 
-const insertFlowProject = `-- name: InsertFlowProject :one
-INSERT INTO flow_projects (design_flow) VALUES (?)
-RETURNING id
+const deleteFlowStories = `-- name: DeleteFlowStories :exec
+DELETE FROM flow_story
+WHERE flow_run_id = ?
 `
 
-func (q *Queries) InsertFlowProject(ctx context.Context, designFlow string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, insertFlowProject, designFlow)
-	var id int64
-	err := row.Scan(&id)
-	return id, err
+func (q *Queries) DeleteFlowStories(ctx context.Context, flowRunID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteFlowStories, flowRunID)
+	return err
 }
 
-const insertFlowRun = `-- name: InsertFlowRun :one
-INSERT INTO flow_runs (project_id) VALUES (?)
-RETURNING id
+const deleteFlowTasks = `-- name: DeleteFlowTasks :exec
+DELETE FROM flow_task
+WHERE flow_run_id = ?
 `
 
-func (q *Queries) InsertFlowRun(ctx context.Context, projectID int64) (int64, error) {
-	row := q.db.QueryRowContext(ctx, insertFlowRun, projectID)
-	var id int64
-	err := row.Scan(&id)
-	return id, err
+func (q *Queries) DeleteFlowTasks(ctx context.Context, flowRunID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteFlowTasks, flowRunID)
+	return err
+}
+
+const finishFlowTask = `-- name: FinishFlowTask :exec
+UPDATE flow_task
+SET task_status = ?, error = ?
+WHERE id = ?
+`
+
+type FinishFlowTaskParams struct {
+	TaskStatus string `json:"task_status"`
+	Error      string `json:"error"`
+	ID         int64  `json:"id"`
+}
+
+func (q *Queries) FinishFlowTask(ctx context.Context, arg FinishFlowTaskParams) error {
+	_, err := q.db.ExecContext(ctx, finishFlowTask, arg.TaskStatus, arg.Error, arg.ID)
+	return err
 }
 
 const insertFlowStory = `-- name: InsertFlowStory :one
-INSERT INTO flow_stories (run_id, file_path, story_key, description) VALUES (?, ?, ?, ?)
+INSERT INTO flow_story (flow_run_id, position, story_name, story_definition, story_aim)
+VALUES (?, ?, ?, ?, ?)
 RETURNING id
 `
 
 type InsertFlowStoryParams struct {
-	RunID       int64  `json:"run_id"`
-	FilePath    string `json:"file_path"`
-	StoryKey    string `json:"story_key"`
-	Description string `json:"description"`
+	FlowRunID       int64  `json:"flow_run_id"`
+	Position        int64  `json:"position"`
+	StoryName       string `json:"story_name"`
+	StoryDefinition string `json:"story_definition"`
+	StoryAim        string `json:"story_aim"`
 }
 
 func (q *Queries) InsertFlowStory(ctx context.Context, arg InsertFlowStoryParams) (int64, error) {
 	row := q.db.QueryRowContext(ctx, insertFlowStory,
-		arg.RunID,
-		arg.FilePath,
-		arg.StoryKey,
-		arg.Description,
+		arg.FlowRunID,
+		arg.Position,
+		arg.StoryName,
+		arg.StoryDefinition,
+		arg.StoryAim,
 	)
 	var id int64
 	err := row.Scan(&id)
@@ -58,35 +74,70 @@ func (q *Queries) InsertFlowStory(ctx context.Context, arg InsertFlowStoryParams
 }
 
 const insertFlowTask = `-- name: InsertFlowTask :one
-INSERT INTO flow_tasks (story_id, position, task_key, status, label, content) VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO flow_task (flow_run_id, story_id, position, task_name, task_definition)
+VALUES (?, ?, ?, ?, ?)
 RETURNING id
 `
 
 type InsertFlowTaskParams struct {
-	StoryID  int64  `json:"story_id"`
-	Position int64  `json:"position"`
-	TaskKey  string `json:"task_key"`
-	Status   string `json:"status"`
-	Label    string `json:"label"`
-	Content  string `json:"content"`
+	FlowRunID      int64  `json:"flow_run_id"`
+	StoryID        int64  `json:"story_id"`
+	Position       int64  `json:"position"`
+	TaskName       string `json:"task_name"`
+	TaskDefinition string `json:"task_definition"`
 }
 
 func (q *Queries) InsertFlowTask(ctx context.Context, arg InsertFlowTaskParams) (int64, error) {
 	row := q.db.QueryRowContext(ctx, insertFlowTask,
+		arg.FlowRunID,
 		arg.StoryID,
 		arg.Position,
-		arg.TaskKey,
-		arg.Status,
-		arg.Label,
-		arg.Content,
+		arg.TaskName,
+		arg.TaskDefinition,
 	)
 	var id int64
 	err := row.Scan(&id)
 	return id, err
 }
 
+const listFlowStories = `-- name: ListFlowStories :many
+SELECT id, flow_run_id, position, story_name, story_definition, story_aim FROM flow_story
+WHERE flow_run_id = ?
+ORDER BY position
+`
+
+func (q *Queries) ListFlowStories(ctx context.Context, flowRunID int64) ([]FlowStory, error) {
+	rows, err := q.db.QueryContext(ctx, listFlowStories, flowRunID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []FlowStory
+	for rows.Next() {
+		var i FlowStory
+		if err := rows.Scan(
+			&i.ID,
+			&i.FlowRunID,
+			&i.Position,
+			&i.StoryName,
+			&i.StoryDefinition,
+			&i.StoryAim,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listFlowTasksByStory = `-- name: ListFlowTasksByStory :many
-SELECT id, story_id, position, task_key, label, content, status, error, attempts, created_at, updated_at FROM flow_tasks
+SELECT id, flow_run_id, story_id, position, task_name, task_definition, task_status, error, attempts FROM flow_task
 WHERE story_id = ?
 ORDER BY position
 `
@@ -102,16 +153,14 @@ func (q *Queries) ListFlowTasksByStory(ctx context.Context, storyID int64) ([]Fl
 		var i FlowTask
 		if err := rows.Scan(
 			&i.ID,
+			&i.FlowRunID,
 			&i.StoryID,
 			&i.Position,
-			&i.TaskKey,
-			&i.Label,
-			&i.Content,
-			&i.Status,
+			&i.TaskName,
+			&i.TaskDefinition,
+			&i.TaskStatus,
 			&i.Error,
 			&i.Attempts,
-			&i.CreatedAt,
-			&i.UpdatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -126,34 +175,13 @@ func (q *Queries) ListFlowTasksByStory(ctx context.Context, storyID int64) ([]Fl
 	return items, nil
 }
 
-const selectFlowStories = `-- name: SelectFlowStories :exec
-SELECT id, run_id, file_path, story_key, description, status, started_at, finished_at, run_time_ms FROM flow_stories
-`
-
-func (q *Queries) SelectFlowStories(ctx context.Context) error {
-	_, err := q.db.ExecContext(ctx, selectFlowStories)
-	return err
-}
-
-const updateFlowTaskStatus = `-- name: UpdateFlowTaskStatus :exec
-UPDATE flow_tasks
-SET status = ?, attempts = ?, error = ?, updated_at = CURRENT_TIMESTAMP
+const startFlowTask = `-- name: StartFlowTask :exec
+UPDATE flow_task
+SET task_status = 'running', attempts = attempts + 1, error = ''
 WHERE id = ?
 `
 
-type UpdateFlowTaskStatusParams struct {
-	Status   string `json:"status"`
-	Attempts int64  `json:"attempts"`
-	Error    string `json:"error"`
-	ID       int64  `json:"id"`
-}
-
-func (q *Queries) UpdateFlowTaskStatus(ctx context.Context, arg UpdateFlowTaskStatusParams) error {
-	_, err := q.db.ExecContext(ctx, updateFlowTaskStatus,
-		arg.Status,
-		arg.Attempts,
-		arg.Error,
-		arg.ID,
-	)
+func (q *Queries) StartFlowTask(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, startFlowTask, id)
 	return err
 }

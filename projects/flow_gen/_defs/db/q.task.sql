@@ -1,28 +1,37 @@
--- name: SelectFlowStories :exec
-SELECT * FROM flow_stories;
-
--- name: InsertFlowProject :one
-INSERT INTO flow_projects (design_flow) VALUES (?)
-RETURNING id;
-
--- name: InsertFlowRun :one
-INSERT INTO flow_runs (project_id) VALUES (?)
-RETURNING id;
-
 -- name: InsertFlowStory :one
-INSERT INTO flow_stories (run_id, file_path, story_key, description) VALUES (?, ?, ?, ?)
+INSERT INTO flow_story (flow_run_id, position, story_name, story_definition, story_aim)
+VALUES (?, ?, ?, ?, ?)
 RETURNING id;
+
+-- name: ListFlowStories :many
+SELECT * FROM flow_story
+WHERE flow_run_id = ?
+ORDER BY position;
+
+-- name: DeleteFlowStories :exec
+DELETE FROM flow_story
+WHERE flow_run_id = ?;
 
 -- name: InsertFlowTask :one
-INSERT INTO flow_tasks (story_id, position, task_key, status, label, content) VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO flow_task (flow_run_id, story_id, position, task_name, task_definition)
+VALUES (?, ?, ?, ?, ?)
 RETURNING id;
 
--- name: UpdateFlowTaskStatus :exec
-UPDATE flow_tasks
-SET status = ?, attempts = ?, error = ?, updated_at = CURRENT_TIMESTAMP
-WHERE id = ?;
-
 -- name: ListFlowTasksByStory :many
-SELECT * FROM flow_tasks
+SELECT * FROM flow_task
 WHERE story_id = ?
 ORDER BY position;
+
+-- name: DeleteFlowTasks :exec
+DELETE FROM flow_task
+WHERE flow_run_id = ?;
+
+-- name: StartFlowTask :exec
+UPDATE flow_task
+SET task_status = 'running', attempts = attempts + 1, error = ''
+WHERE id = ?;
+
+-- name: FinishFlowTask :exec
+UPDATE flow_task
+SET task_status = ?, error = ?
+WHERE id = ?;

@@ -40,13 +40,16 @@ func Parse(doc string) (*MDFlowStep, error) {
 	var (
 		cur      *sectionBuilder
 		sections []*sectionBuilder
+		code     fence
 	)
 
 	sc := bufio.NewScanner(strings.NewReader(doc))
 	sc.Buffer(make([]byte, 0, 64*1024), 10*1024*1024)
 	for sc.Scan() {
 		line := sc.Text()
-		if title, inline, ok := parseHeader(line); ok {
+		inCode := code.open()
+		code.next(line)
+		if title, inline, ok := parseHeader(line); ok && !inCode {
 			cur = &sectionBuilder{title: title, header: line}
 			if inline != "" {
 				cur.body = append(cur.body, inline)
@@ -61,6 +64,7 @@ func Parse(doc string) (*MDFlowStep, error) {
 		cur.body = append(cur.body, line)
 		cur.rawBody = append(cur.rawBody, line)
 	}
+
 	if err := sc.Err(); err != nil {
 		return nil, err
 	}
@@ -83,16 +87,19 @@ func parseHeader(line string) (title, inline string, ok bool) {
 	if !strings.HasPrefix(line, sectionPrefix) {
 		return "", "", false
 	}
+
 	rest := strings.TrimSpace(line[len(sectionPrefix):])
 	if rest == "" {
 		return "", "", false
 	}
-	if i := strings.Index(rest, ":"); i >= 0 {
-		title = strings.TrimSpace(rest[:i])
-		inline = strings.TrimSpace(rest[i+1:])
+
+	if before, after, ok := strings.Cut(rest, ":"); ok {
+		title = strings.TrimSpace(before)
+		inline = strings.TrimSpace(after)
 	} else {
 		title = rest
 	}
+
 	if title == "" || strings.ContainsAny(title, " \t") {
 		return "", "", false
 	}
@@ -134,9 +141,13 @@ func splitSubsections(text string) []TextSection {
 	var (
 		cur  *sectionBuilder
 		subs []*sectionBuilder
+		code fence
 	)
-	for _, line := range strings.Split(text, "\n") {
-		if title, ok := parseSubHeader(line); ok {
+
+	for line := range strings.SplitSeq(text, "\n") {
+		inCode := code.open()
+		code.next(line)
+		if title, ok := parseSubHeader(line); ok && !inCode {
 			cur = &sectionBuilder{title: title, header: line}
 			subs = append(subs, cur)
 			continue
