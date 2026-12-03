@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/siper92/akha/projects/flow_gen/internal/debug"
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	"github.com/siper92/akha/projects/flow_gen/internal/parse"
 	"github.com/siper92/akha/projects/flow_gen/internal/service"
@@ -65,6 +66,7 @@ func (a *askStep) ask(ctx context.Context, s *service.FlowService, prompt string
 		return "", err
 	}
 
+	debug.Debug("step %s: ai call, input file: %s, output file: %s", a.id, inputFile(a.id), outputFile(a.id))
 	resp, err := s.AI().Run(ctx, a.cnf.request(prompt))
 	s.Metrics().AI(metrics.Scope{StepID: string(a.id)}, resp)
 

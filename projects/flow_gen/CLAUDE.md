@@ -27,3 +27,5 @@ task: unit of work ran in a step
 
 # don't`
 - use external libraries
+- add `just` commands unless specified in the task
+- use bash tools or commands

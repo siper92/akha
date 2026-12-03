@@ -101,6 +101,8 @@ func start(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 
 	b.data = NewBuildData(run.ID, p.Input)
 	b.startStep = ClarifyStepID
+	debug.Debug("flow %s: new run %d", run.Name, run.ID)
+
 	return b.build(ctx)
 }
 
@@ -122,6 +124,7 @@ func resume(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 	if err := p.Store.ReopenRun(ctx, run.ID); err != nil {
 		return nil, err
 	}
+	debug.Debug("flow %s: run %d is continued from step %s", run.Name, run.ID, b.startStep)
 
 	return b.build(ctx)
 }

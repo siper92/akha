@@ -7,6 +7,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"github.com/siper92/akha/projects/flow_gen/internal/debug"
 )
 
 var (
@@ -73,6 +75,7 @@ func (b *BasicFlow[S, D]) Run(ctx context.Context) FlowResult {
 		err  error
 	)
 	id := b.params.StartStep
+	debug.Debug("flow %s: run=%s start, first step: %s", b.params.Name, b.params.RunID, id)
 	for id != FinalStepID {
 		if id == ErrorStepID {
 			return b.result(StatusFailed, last, err)
@@ -97,6 +100,7 @@ func (b *BasicFlow[S, D]) Run(ctx context.Context) FlowResult {
 
 		err = stepError(record)
 		id = GetNextStepID(id, record.Result.Outcome, b.params.StepGraph)
+		debug.Debug("flow %s: step %s -> %s", b.params.Name, last, id)
 	}
 
 	b.setCurrent(FinalStepID)
@@ -105,6 +109,7 @@ func (b *BasicFlow[S, D]) Run(ctx context.Context) FlowResult {
 
 func (b *BasicFlow[S, D]) execute(ctx context.Context, step FlowStep[S, D]) (StepRecord, error) {
 	record := StepRecord{Step: step.ID(), StartedAt: time.Now()}
+	debug.Debug("flow %s: step %s start", b.params.Name, record.Step)
 	if b.observer != nil {
 		if err := b.observer.StepStarted(ctx, record.Step); err != nil {
 			return record, err
@@ -115,7 +120,9 @@ func (b *BasicFlow[S, D]) execute(ctx context.Context, step FlowStep[S, D]) (Ste
 	record.Duration = time.Since(record.StartedAt)
 	if record.Err != nil {
 		record.Result.Outcome = OutcomeFail
+		debug.Debug("flow %s: step %s error: %v", b.params.Name, record.Step, record.Err)
 	}
+	debug.Debug("flow %s: step %s end, outcome: %s in %s", b.params.Name, record.Step, record.Result.Outcome, record.Duration)
 
 	b.mu.Lock()
 	b.history = append(b.history, record)
@@ -141,6 +148,8 @@ func (b *BasicFlow[S, D]) result(status Status, last StepID, err error) FlowResu
 	if status == StatusFailed && errors.Is(err, context.Canceled) {
 		status = StatusCancelled
 	}
+	debug.Debug("flow %s: run=%s end, status: %v, last step: %s", b.params.Name, b.params.RunID, status, last)
+
 	return FlowResult{
 		RunID:    b.params.RunID,
 		Status:   status,

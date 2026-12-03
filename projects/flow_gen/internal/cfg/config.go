@@ -68,8 +68,21 @@ type Config struct {
 	DebugLevel      string
 }
 
-func Load(path string) (*Config, error) {
+type Option func(v *viper.Viper)
+
+func WithDebugLevel(level string) Option {
+	return func(v *viper.Viper) { v.Set(keyDebugLevel, level) }
+}
+
+func WithDebugOutput(output string) Option {
+	return func(v *viper.Viper) { v.Set(keyDebugOutput, output) }
+}
+
+func Load(path string, opts ...Option) (*Config, error) {
 	v := newViper()
+	for _, opt := range opts {
+		opt(v)
+	}
 
 	file, err := resolveFile(path)
 	if err != nil {
