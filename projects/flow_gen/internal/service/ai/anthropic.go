@@ -66,6 +66,7 @@ func (a *Anthropic) Run(ctx context.Context, req Request) (Response, error) {
 	start := time.Now()
 	err = conv.exec(ctx)
 	conv.out.Duration = time.Since(start)
+
 	return conv.out, err
 }
 
@@ -73,6 +74,7 @@ func (a *Anthropic) modelFor(level AIModelLevel) (string, error) {
 	if level == "" {
 		return a.model, nil
 	}
+
 	model, ok := levelModels[level]
 	if !ok {
 		return "", fmt.Errorf("%w: %s", ErrUnknownLevel, level)
@@ -122,6 +124,7 @@ func (c *conversation) exec(ctx context.Context) error {
 			return nil
 		}
 	}
+
 	return ErrMaxRounds
 }
 
@@ -135,6 +138,7 @@ func (c *conversation) send(ctx context.Context) (*anthropic.Message, error) {
 			return msg, err
 		}
 	}
+
 	return msg, stream.Err()
 }
 
@@ -164,6 +168,7 @@ func (c *conversation) params() anthropic.MessageNewParams {
 			Effort: anthropic.OutputConfigEffortHigh,
 		},
 	}
+
 	if c.req.System != "" {
 		params.System = []anthropic.TextBlockParam{{Text: c.req.System}}
 	}
@@ -188,6 +193,7 @@ func (c *conversation) toolParams() []anthropic.ToolUnionParam {
 		}
 		params = append(params, anthropic.ToolUnionParam{OfTool: &param})
 	}
+
 	return params
 }
 
@@ -199,6 +205,7 @@ func (c *conversation) callTools(ctx context.Context, msg *anthropic.Message) []
 		}
 	}
 	c.out.ToolCalls += len(results)
+
 	return results
 }
 

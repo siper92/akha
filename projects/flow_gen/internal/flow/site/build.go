@@ -3,8 +3,6 @@ package site
 import (
 	"context"
 	"errors"
-	"fmt"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -15,14 +13,9 @@ import (
 	"github.com/siper92/akha/projects/flow_gen/internal/service"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/ai"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/db"
-	"github.com/siper92/akha/projects/flow_gen/internal/service/metrics"
-	"github.com/siper92/akha/projects/flow_gen/internal/service/vfs"
 )
 
-var (
-	_ flow.FlowMachine[*service.FlowService] = (*BuildSiteFlow)(nil)
-	_ flow.Observer                          = (*stepObserver)(nil)
-)
+var _ flow.FlowMachine[*service.FlowService] = (*BuildSiteFlow)(nil)
 
 type SiteCreateStep = flow.FlowStep[*service.FlowService, *BuildData]
 
@@ -97,16 +90,18 @@ func start(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 		return nil, err
 	}
 
-	cache, err := openCache(p.Config, run.Name)
+	b, err := newBuilder(p, run)
 	if err != nil {
 		return nil, err
 	}
 
-	if err = cache.WriteFile(ctx, flowInputFile, p.Input); err != nil {
+	if err := b.cache.WriteFile(ctx, flowInputFile, p.Input); err != nil {
 		return nil, err
 	}
 
-	return build(ctx, p, run, cache, NewBuildData(run.ID, p.Input), ClarifyStepID)
+	b.data = NewBuildData(run.ID, p.Input)
+	b.startStep = ClarifyStepID
+	return b.build(ctx)
 }
 
 func resume(ctx context.Context, p Params) (*BuildSiteFlow, error) {
@@ -115,175 +110,18 @@ func resume(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 		return nil, err
 	}
 
-	cache, err := openCache(p.Config, run.Name)
+	b, err := newBuilder(p, run)
 	if err != nil {
 		return nil, err
 	}
 
-	data, startStep, err := restore(ctx, p.Store, run, cache)
-	if err != nil {
+	if err := b.restore(ctx); err != nil {
 		return nil, err
 	}
 
-	if err = p.Store.ReopenRun(ctx, run.ID); err != nil {
+	if err := p.Store.ReopenRun(ctx, run.ID); err != nil {
 		return nil, err
 	}
 
-	return build(ctx, p, run, cache, data, startStep)
-}
-
-func restore(ctx context.Context, store db.Store, run db_sdk.FlowRun, cache vfs.FSService) (*BuildData, flow.StepID, error) {
-	input, err := readSaved(ctx, cache, flowInputFile)
-	if err != nil {
-		return nil, "", err
-	}
-
-	rows, err := store.Steps(ctx, run.ID)
-	if err != nil {
-		return nil, "", err
-	}
-
-	completed := map[flow.StepID]db_sdk.FlowStep{}
-	for _, row := range rows {
-		if row.Status == db.StatusCompleted {
-			completed[flow.StepID(row.StepID)] = row
-		}
-	}
-
-	data := NewBuildData(run.ID, input)
-	for _, id := range siteStepOrder {
-		row, ok := completed[id]
-		if !ok {
-			return data, id, nil
-		}
-
-		text, err := readSaved(ctx, cache, filepath.Base(row.OutputFilePath))
-		if err != nil {
-			return nil, "", err
-		}
-
-		if err := restoreStep(ctx, store, data, id, text); err != nil {
-			return nil, "", err
-		}
-	}
-
-	return data, flow.FinalStepID, nil
-}
-
-func restoreStep(ctx context.Context, store db.Store, data *BuildData, id flow.StepID, text string) error {
-	switch id {
-	case ClarifyStepID:
-		ClarifyKey.Set(data, text)
-	case PlanStepID:
-		PlanKey.Set(data, text)
-	case ImplementStepID:
-		ImplementKey.Set(data, text)
-	case TasksStepID:
-		plan, err := flow.ParseTaskPlan(text)
-		if err != nil {
-			return fmt.Errorf("%w: %w", ErrFlowData, err)
-		}
-		stories, err := store.Stories(ctx, data.RunID)
-		if err != nil {
-			return err
-		}
-		if len(stories) == 0 {
-			return fmt.Errorf("%w: no stories", ErrFlowData)
-		}
-		TasksKey.Set(data, plan)
-		TasksRawKey.Set(data, text)
-	}
-	return nil
-}
-
-func readSaved(ctx context.Context, cache vfs.FSService, name string) (string, error) {
-	text, err := cache.ReadFile(ctx, name)
-	if errors.Is(err, vfs.ErrNotFound) {
-		return "", fmt.Errorf("%w: %s", ErrFlowData, name)
-	}
-	if err != nil {
-		return "", err
-	}
-	if strings.TrimSpace(text) == "" {
-		return "", fmt.Errorf("%w: %s is empty", ErrFlowData, name)
-	}
-	return text, nil
-}
-
-func openCache(c *cfg.Config, runName string) (vfs.FSService, error) {
-	return vfs.NewDisk(filepath.Join(c.CacheDir, runName))
-}
-
-func build(
-	ctx context.Context,
-	p Params,
-	run db_sdk.FlowRun,
-	cache vfs.FSService,
-	data *BuildData,
-	startStep flow.StepID,
-) (*BuildSiteFlow, error) {
-	output, err := vfs.NewDisk(filepath.Join(p.Config.OutputDir, run.Name))
-	if err != nil {
-		return nil, err
-	}
-
-	recorder, err := metrics.NewRecorder(ctx, run.ID, p.Store, cache)
-	if err != nil {
-		return nil, err
-	}
-
-	sp := service.NewFlowService(service.Params{
-		AI:      p.AI,
-		Output:  output,
-		Cache:   cache,
-		DB:      p.Store,
-		Metrics: recorder,
-	})
-
-	machine := flow.NewBasicFlow(flow.NewFlowParams[*service.FlowService, *BuildData]{
-		Name:      run.Name,
-		RunID:     fmt.Sprint(run.ID),
-		Steps:     []SiteCreateStep{NewClarifyStep(), NewPlanStep(), NewTaskStep(), NewImplementStep()},
-		StartStep: startStep,
-		StepGraph: siteFlowGraph,
-		Services:  sp,
-		Data:      data,
-		Observer: &stepObserver{
-			runID:    run.ID,
-			cacheDir: filepath.Join(p.Config.CacheDir, run.Name),
-			store:    p.Store,
-			metrics:  recorder,
-		},
-	})
-
-	return &BuildSiteFlow{machine: machine, sp: sp, run: run}, nil
-}
-
-type stepObserver struct {
-	runID    int64
-	cacheDir string
-	store    db.Store
-	metrics  metrics.Service
-}
-
-func (o *stepObserver) StepStarted(ctx context.Context, id flow.StepID) error {
-	return o.store.StartStep(
-		ctx,
-		o.runID,
-		string(id),
-		filepath.Join(o.cacheDir, inputFile(id)),
-		filepath.Join(o.cacheDir, outputFile(id)),
-	)
-}
-
-func (o *stepObserver) StepFinished(ctx context.Context, record flow.StepRecord) error {
-	cause := record.Err
-	if cause == nil && record.Result.Outcome != flow.OutcomeOK {
-		cause = fmt.Errorf("%w: outcome %s", flow.ErrStepFailed, record.Result.Outcome)
-	}
-
-	return errors.Join(
-		o.store.FinishStep(ctx, o.runID, string(record.Step), cause),
-		o.metrics.Step(ctx, string(record.Step), record.Duration),
-	)
+	return b.build(ctx)
 }

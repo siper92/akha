@@ -109,7 +109,13 @@ func (r *Recorder) save(ctx context.Context, scope Scope, resp ai.Response, dura
 
 	now := time.Now()
 	for _, v := range values {
-		if err := r.store.AddMetric(ctx, r.runID, scope.StepID, scope.TaskID, v.name, v.value); err != nil {
+		if err := r.store.AddMetric(ctx, db.Metric{
+			RunID:  r.runID,
+			StepID: scope.StepID,
+			TaskID: scope.TaskID,
+			Name:   v.name,
+			Value:  v.value,
+		}); err != nil {
 			return err
 		}
 		line, err := json.Marshal(record{

@@ -15,6 +15,13 @@ var (
 	ImplementKey = flow.NewKey[string]("implement")
 )
 
+var stepOutputs = map[flow.StepID]flow.Key[string]{
+	ClarifyStepID:   ClarifyKey,
+	PlanStepID:      PlanKey,
+	TasksStepID:     TasksRawKey,
+	ImplementStepID: ImplementKey,
+}
+
 type BuildData struct {
 	*flow.MemDataStore
 	RunID int64

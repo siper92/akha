@@ -28,6 +28,14 @@ type Task struct {
 	Definition string
 }
 
+type Metric struct {
+	RunID  int64
+	StepID string
+	TaskID int64
+	Name   string
+	Value  float64
+}
+
 type Store interface {
 	CreateRun(ctx context.Context, name string) (db_sdk.FlowRun, error)
 	Run(ctx context.Context, name string) (db_sdk.FlowRun, error)
@@ -44,6 +52,6 @@ type Store interface {
 	StartTask(ctx context.Context, taskID int64) error
 	FinishTask(ctx context.Context, taskID int64, cause error) error
 
-	AddMetric(ctx context.Context, runID int64, stepID string, taskID int64, name string, value float64) error
+	AddMetric(ctx context.Context, metric Metric) error
 	Close() error
 }

@@ -164,13 +164,13 @@ func (s *SQLite) FinishTask(ctx context.Context, taskID int64, cause error) erro
 	}))
 }
 
-func (s *SQLite) AddMetric(ctx context.Context, runID int64, stepID string, taskID int64, name string, value float64) error {
+func (s *SQLite) AddMetric(ctx context.Context, metric Metric) error {
 	return wrap("add metric", s.q.InsertMetric(ctx, db_sdk.InsertMetricParams{
-		FlowRunID:   runID,
-		StepID:      stepID,
-		TaskID:      sql.NullInt64{Int64: taskID, Valid: taskID != 0},
-		MetricName:  name,
-		MetricValue: value,
+		FlowRunID:   metric.RunID,
+		StepID:      metric.StepID,
+		TaskID:      sql.NullInt64{Int64: metric.TaskID, Valid: metric.TaskID != 0},
+		MetricName:  metric.Name,
+		MetricValue: metric.Value,
 	}))
 }
 
