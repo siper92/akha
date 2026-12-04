@@ -4,7 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
+
+	"github.com/siper92/akha/projects/flow_gen/internal/cfg"
 )
 
 var (
@@ -62,4 +65,17 @@ type Response struct {
 	Rounds    int
 	Usage     Usage
 	Duration  time.Duration
+}
+
+func GetConfigModelLevel() AIModelLevel {
+	c := cfg.Get()
+	if strings.Contains(c.Model, "haiku") {
+		return AIModelLevelBasic
+	} else if strings.Contains(c.Model, "sonnet") {
+		return AIModelLevelAdvanced
+	} else if strings.Contains(c.Model, "opus") {
+		return AIModelLevelExpert
+	}
+
+	return AIModelLevelBasic
 }

@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/fatih/color"
 	"github.com/siper92/akha/projects/flow_gen/internal/cfg"
 )
 
@@ -32,6 +33,27 @@ func (l Level) String() string {
 		return cfg.DebugLevelError
 	default:
 		return cfg.DebugLevelInfo
+	}
+}
+
+func (l Level) tag() string {
+	return fmt.Sprintf("[%s]", l)
+}
+
+func (l Level) colorTag() string {
+	return levelColor(l).Sprint(l.tag())
+}
+
+func levelColor(level Level) *color.Color {
+	switch level {
+	case LevelDebug:
+		return color.New(color.FgCyan, color.Bold)
+	case LevelWarn:
+		return color.New(color.FgYellow, color.Bold)
+	case LevelError:
+		return color.New(color.FgRed, color.Bold)
+	default:
+		return color.New(color.FgGreen, color.Bold)
 	}
 }
 
@@ -116,20 +138,20 @@ func (l *logger) log(level Level, format string, args ...any) {
 		return
 	}
 
-	line := fmt.Sprintf("[%s] %s", level, fmt.Sprintf(format, args...))
+	message := fmt.Sprintf(format, args...)
 
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
 	if l.toFile {
-		err := l.appendLine(logFile, time.Now().Format(time.RFC3339)+" "+line)
+		err := l.appendLine(logFile, time.Now().Format(time.RFC3339)+" "+level.tag()+" "+message)
 		if err == nil {
 			return
 		}
-		line = fmt.Sprintf("%s (debug file: %v)", line, err)
+		message = fmt.Sprintf("%s (debug file: %v)", message, err)
 	}
 
-	fmt.Fprintln(l.out, line)
+	fmt.Fprintln(l.out, level.colorTag()+" "+message)
 }
 
 func (l *logger) appendLine(name, line string) error {

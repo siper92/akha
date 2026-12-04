@@ -20,7 +20,7 @@ const (
 func NewClarifyStep() SiteCreateStep {
 	return &askStep{
 		id:     ClarifyStepID,
-		cnf:    stepConfig{Model: ai.AIModelLevelExpert, SystemPrompt: askSystemPrompt},
+		cnf:    stepConfig{Model: ai.GetConfigModelLevel(), SystemPrompt: askSystemPrompt},
 		def:    GetClarifyDef,
 		input:  InputKey,
 		output: ClarifyKey,
@@ -30,7 +30,7 @@ func NewClarifyStep() SiteCreateStep {
 func NewPlanStep() SiteCreateStep {
 	return &askStep{
 		id:     PlanStepID,
-		cnf:    stepConfig{Model: ai.AIModelLevelExpert, SystemPrompt: askSystemPrompt},
+		cnf:    stepConfig{Model: ai.GetConfigModelLevel(), SystemPrompt: askSystemPrompt},
 		def:    GetPlanDef,
 		input:  ClarifyKey,
 		output: PlanKey,
@@ -41,7 +41,7 @@ func NewTaskStep() SiteCreateStep {
 	return &askStep{
 		id: TasksStepID,
 		cnf: stepConfig{
-			Model:        ai.AIModelLevelExpert,
+			Model:        ai.GetConfigModelLevel(),
 			SystemPrompt: askSystemPrompt,
 			Format:       flow.TasksSchema(),
 		},
@@ -54,7 +54,7 @@ func NewTaskStep() SiteCreateStep {
 
 func NewImplementStep() SiteCreateStep {
 	return &implementStep{
-		cnf: stepConfig{Model: ai.AIModelLevelExpert, SystemPrompt: implementSystemPrompt},
+		cnf: stepConfig{Model: ai.GetConfigModelLevel(), SystemPrompt: implementSystemPrompt},
 		def: GetImplementDef,
 	}
 }

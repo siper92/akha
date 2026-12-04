@@ -67,7 +67,7 @@ func (a *Anthropic) Run(ctx context.Context, req Request) (Response, error) {
 	if req.System != "" {
 		debug.Debug("ai: system:\n%s", req.System)
 	}
-	debug.Debug("ai: input:\n%s", req.Prompt)
+	//debug.Debug("ai: input:\n%s", req.Prompt)
 
 	start := time.Now()
 	err = conv.exec(ctx)
@@ -111,9 +111,9 @@ func (c *conversation) exec(ctx context.Context) error {
 		started := time.Now()
 		msg, err := c.send(ctx)
 		c.record(msg)
-		if c.out.Text != "" {
-			debug.Debug("ai: round %d output:\n%s", round+1, c.out.Text)
-		}
+		//if c.out.Text != "" {
+		//	debug.Debug("ai: round %d output:\n%s", round+1, c.out.Text)
+		//}
 		if err != nil {
 			return fmt.Errorf("ai: message: %w", err)
 		}
