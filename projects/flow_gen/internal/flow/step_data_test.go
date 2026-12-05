@@ -86,5 +86,4 @@ func TestFormatExtractFromMD(t *testing.T) {
 	if err != nil || taskFormat != nil {
 		t.Fatalf("failed to parse markdown format should be empty")
 	}
-
 }
