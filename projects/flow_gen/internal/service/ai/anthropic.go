@@ -229,7 +229,7 @@ func (c *conversation) callTools(ctx context.Context, msg *anthropic.Message) []
 }
 
 func (c *conversation) call(ctx context.Context, use anthropic.ToolUseBlock) anthropic.ContentBlockParamUnion {
-	utils.Debug("ai: tool %s input:\n%s", use.Name, use.Input)
+	utils.Debug("ai: tool %s input: %d bytes", use.Name, len(use.Input))
 
 	tool, ok := c.tools[use.Name]
 	if !ok {
@@ -243,6 +243,6 @@ func (c *conversation) call(ctx context.Context, use anthropic.ToolUseBlock) ant
 		return anthropic.NewToolResultBlock(use.ID, err.Error(), true)
 	}
 
-	utils.Debug("ai: tool %s ok: %d bytes, output:\n%s", use.Name, len(result), result)
+	utils.Debug("ai: tool %s ok: %d bytes", use.Name, len(result))
 	return anthropic.NewToolResultBlock(use.ID, result, false)
 }

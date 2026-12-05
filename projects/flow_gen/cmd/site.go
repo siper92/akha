@@ -22,6 +22,65 @@ const (
 	flagDebug = "debug"
 )
 
+func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error) {
+	config, err := utils.Load(flags.configPath, flags.configOptions()...)
+	if err != nil {
+		return err
+	}
+
+	input, err := readInput(ctx, inputPath)
+	if err != nil {
+		return err
+	}
+
+	store, err := db.Open(ctx, config.DB)
+	if err != nil {
+		return err
+	}
+
+	defer func() {
+		if closeErr := store.Close(); err == nil {
+			err = closeErr
+		}
+	}()
+
+	siteFlow, err := site.NewSiteBuildFlow(ctx, site.Params{
+		Store:     store,
+		CacheDir:  config.CacheDir,
+		Input:     input,
+		FlowName:  flags.flowName,
+		Step:      flow.StepID(flags.step),
+		SiteGraph: site.SiteFlowGraph,
+		Steps: []site.SiteCreateStep{
+			site.NewClarifyStep(),
+			site.NewPlanStep(),
+			site.NewTaskStep(),
+			site.NewImplementStep(),
+		},
+		Services: func(ctx context.Context, run db_sdk.FlowRun) (*service.FlowService, error) {
+			return newSiteServices(ctx, config, store, run)
+		},
+	})
+	if err != nil {
+		return err
+	}
+
+	utils.Info("flow: %s, step: %s", siteFlow.Name(), siteFlow.Info().CurrentStep())
+	result := siteFlow.Run(ctx)
+
+	if result.Err != nil {
+		return fmt.Errorf("%w, continue with --flow %s", result.Err, siteFlow.Name())
+	}
+
+	for _, record := range result.History {
+		utils.Info("%s: %s in %s", record.Step, record.Result.Outcome, record.Duration)
+	}
+
+	utils.Info("site: %s", filepath.Join(config.OutputDir, siteFlow.Name()))
+
+	return nil
+}
+
 type siteFlags struct {
 	configPath string
 	flowName   string
@@ -61,64 +120,6 @@ func newSiteCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&flags.debug, flagDebug, false, "set the log level to debug and log to the console")
 
 	return cmd
-}
-
-func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error) {
-	config, err := utils.Load(flags.configPath, flags.configOptions()...)
-	if err != nil {
-		return err
-	}
-
-	input, err := readInput(ctx, inputPath)
-	if err != nil {
-		return err
-	}
-
-	store, err := db.Open(ctx, config.DB)
-	if err != nil {
-		return err
-	}
-
-	defer func() {
-		if closeErr := store.Close(); err == nil {
-			err = closeErr
-		}
-	}()
-
-	siteFlow, err := site.NewSiteBuildFlow(ctx, site.Params{
-		Store:    store,
-		CacheDir: config.CacheDir,
-		Input:    input,
-		FlowName: flags.flowName,
-		Step:     flow.StepID(flags.step),
-		Steps: []site.SiteCreateStep{
-			site.NewClarifyStep(),
-			site.NewPlanStep(),
-			site.NewTaskStep(),
-			site.NewImplementStep(),
-		},
-		Services: func(ctx context.Context, run db_sdk.FlowRun) (*service.FlowService, error) {
-			return newSiteServices(ctx, config, store, run)
-		},
-	})
-	if err != nil {
-		return err
-	}
-
-	utils.Info("flow: %s, step: %s", siteFlow.Name(), siteFlow.Info().CurrentStep())
-	result := siteFlow.Run(ctx)
-
-	if result.Err != nil {
-		return fmt.Errorf("%w, continue with --flow %s", result.Err, siteFlow.Name())
-	}
-
-	for _, record := range result.History {
-		utils.Info("%s: %s in %s", record.Step, record.Result.Outcome, record.Duration)
-	}
-
-	utils.Info("site: %s", filepath.Join(config.OutputDir, siteFlow.Name()))
-
-	return nil
 }
 
 func newSiteServices(ctx context.Context, config *utils.Config, store db.Store, run db_sdk.FlowRun) (*service.FlowService, error) {

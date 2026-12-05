@@ -74,7 +74,7 @@ func inputFile(id flow.StepID) string { return string(id) + "_input.md" }
 
 func outputFile(id flow.StepID) string { return string(id) + "_output.md" }
 
-var siteFlowGraph = flow.StepGraph{
+var SiteFlowGraph = flow.StepGraph{
 	ClarifyStepID:   {flow.OutcomeOK: {Next: PlanStepID}},
 	PlanStepID:      {flow.OutcomeOK: {Next: TasksStepID}},
 	TasksStepID:     {flow.OutcomeOK: {Next: ImplementStepID}},

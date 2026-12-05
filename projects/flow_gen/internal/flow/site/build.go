@@ -34,13 +34,14 @@ var (
 )
 
 type Params struct {
-	Store    db.Store
-	CacheDir string
-	Input    string
-	FlowName string
-	Step     flow.StepID
-	Steps    []SiteCreateStep
-	Services ServicesFunc
+	Store     db.Store
+	CacheDir  string
+	Input     string
+	FlowName  string
+	Step      flow.StepID
+	Steps     []SiteCreateStep
+	SiteGraph flow.StepGraph
+	Services  ServicesFunc
 }
 
 type BuildSiteFlow struct {
@@ -153,9 +154,8 @@ func resume(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 }
 
 func newFlow(p Params, run db_sdk.FlowRun, sp *service.FlowService, data *BuildData, startStep flow.StepID) *BuildSiteFlow {
-	var graph flow.StepGraph = siteFlowGraph
 	if p.Step != "" {
-		graph = stopAfter(graph, p.Step)
+		p.SiteGraph = stopAfter(p.SiteGraph, p.Step)
 	}
 
 	machine := flow.NewBasicFlow(flow.NewFlowParams[*service.FlowService, *BuildData]{
@@ -163,7 +163,7 @@ func newFlow(p Params, run db_sdk.FlowRun, sp *service.FlowService, data *BuildD
 		RunID:     fmt.Sprint(run.ID),
 		Steps:     p.Steps,
 		StartStep: startStep,
-		StepGraph: graph,
+		StepGraph: p.SiteGraph,
 		Services:  sp,
 		Data:      data,
 		Observer: &stepObserver{
@@ -186,6 +186,7 @@ func pickStep(next flow.StepID, want flow.StepID) (flow.StepID, error) {
 	if next == flow.FinalStepID {
 		ready = len(siteStepOrder)
 	}
+
 	if stepIndex(want) > ready {
 		return "", fmt.Errorf("%w: %s", ErrStepNotReady, want)
 	}
@@ -199,6 +200,7 @@ func stepIndex(id flow.StepID) int {
 			return i
 		}
 	}
+
 	return -1
 }
 
@@ -210,5 +212,6 @@ func stopAfter(graph flow.StepGraph, id flow.StepID) flow.StepGraph {
 
 	out := maps.Clone(graph)
 	out[id] = last
+
 	return out
 }
