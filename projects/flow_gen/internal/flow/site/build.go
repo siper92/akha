@@ -29,8 +29,9 @@ const (
 )
 
 var (
-	ErrUnknownStep  = errors.New("unknown step")
-	ErrStepNotReady = errors.New("previous steps are not completed")
+	ErrUnknownStep   = errors.New("unknown step")
+	ErrStepNotReady  = errors.New("previous steps are not completed")
+	ErrInvalidParams = errors.New("invalid site params")
 )
 
 type Params struct {
@@ -42,6 +43,65 @@ type Params struct {
 	Steps     []SiteCreateStep
 	SiteGraph flow.StepGraph
 	Services  ServicesFunc
+}
+
+func NewParams() *Params {
+	return &Params{}
+}
+
+func (p *Params) AddStore(store db.Store) *Params {
+	p.Store = store
+	return p
+}
+
+func (p *Params) AddStep(steps ...SiteCreateStep) *Params {
+	p.Steps = append(p.Steps, steps...)
+	return p
+}
+
+func (p *Params) AddFlowGraph(graph flow.StepGraph) *Params {
+	p.SiteGraph = graph
+	return p
+}
+
+func (p *Params) AddServices(services ServicesFunc) *Params {
+	p.Services = services
+	return p
+}
+
+func (p *Params) AddCacheDir(dir string) *Params {
+	p.CacheDir = dir
+	return p
+}
+
+func (p *Params) AddInput(input string) *Params {
+	p.Input = input
+	return p
+}
+
+func (p *Params) AddFlowName(name string) *Params {
+	p.FlowName = name
+	return p
+}
+
+func (p *Params) OnlyStep(id flow.StepID) *Params {
+	p.Step = id
+	return p
+}
+
+func (p *Params) Build() (Params, error) {
+	switch {
+	case p.Store == nil:
+		return Params{}, fmt.Errorf("%w: store", ErrInvalidParams)
+	case p.Services == nil:
+		return Params{}, fmt.Errorf("%w: services", ErrInvalidParams)
+	case len(p.Steps) == 0:
+		return Params{}, fmt.Errorf("%w: steps", ErrInvalidParams)
+	case len(p.SiteGraph) == 0:
+		return Params{}, fmt.Errorf("%w: flow graph", ErrInvalidParams)
+	}
+
+	return *p, nil
 }
 
 type BuildSiteFlow struct {

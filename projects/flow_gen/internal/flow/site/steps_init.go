@@ -18,34 +18,90 @@ const (
 )
 
 func NewClarifyStep() SiteCreateStep {
+	def, err := GetTaskDef()
+	if err != nil {
+		panic("failed to get task definition: " + err.Error())
+	}
+
+	format, err := flow.ExtractSchemaFromDefinition(def, nil)
+	if err != nil {
+		panic("failed to get task schema: " + err.Error())
+	}
+
 	return &askStep{
 		id:     ClarifyStepID,
-		cnf:    stepConfig{Model: ai.GetConfigModelLevel(), SystemPrompt: askSystemPrompt},
-		def:    GetClarifyDef,
+		cnf:    stepConfig{Model: ai.GetConfigModelLevel(), SystemPrompt: askSystemPrompt, Format: format},
+		def:    def,
 		input:  InputKey,
 		output: ClarifyKey,
 	}
 }
 
+func DefaultTaskSchema() map[string]any {
+	text := map[string]any{"type": "string"}
+	return flow.ToObject(map[string]any{
+		"stories": map[string]any{
+			"type": "array",
+			"items": flow.ToObject(map[string]any{
+				"story_name":       text,
+				"story_definition": text,
+				"story_aim":        text,
+				"tasks": map[string]any{
+					"type": "array",
+					"items": flow.ToObject(map[string]any{
+						"task_name":       text,
+						"task_definition": text,
+					}, "task_name", "task_definition")},
+			}, "story_name", "story_definition", "story_aim", "tasks")},
+	}, "stories")
+}
+
 func NewPlanStep() SiteCreateStep {
+	def, err := GetTaskDef()
+	if err != nil {
+		panic("failed to get task definition: " + err.Error())
+	}
+
+	format, err := flow.ExtractSchemaFromDefinition(
+		def,
+		DefaultTaskSchema(),
+	)
+	if err != nil {
+		panic("failed to get task schema: " + err.Error())
+	}
+
 	return &askStep{
-		id:     PlanStepID,
-		cnf:    stepConfig{Model: ai.GetConfigModelLevel(), SystemPrompt: askSystemPrompt},
-		def:    GetPlanDef,
+		id: PlanStepID,
+		cnf: stepConfig{
+			Model:        ai.GetConfigModelLevel(),
+			SystemPrompt: askSystemPrompt,
+			Format:       format,
+		},
+		def:    def,
 		input:  ClarifyKey,
 		output: PlanKey,
 	}
 }
 
 func NewTaskStep() SiteCreateStep {
+	def, err := GetTaskDef()
+	if err != nil {
+		panic("failed to get task definition: " + err.Error())
+	}
+
+	format, err := flow.ExtractSchemaFromDefinition(def, nil)
+	if err != nil {
+		panic("failed to get task schema: " + err.Error())
+	}
+
 	return &askStep{
 		id: TasksStepID,
 		cnf: stepConfig{
 			Model:        ai.GetConfigModelLevel(),
 			SystemPrompt: askSystemPrompt,
-			Format:       flow.TasksSchema(),
+			Format:       format,
 		},
-		def:    GetTaskDef,
+		def:    def,
 		input:  PlanKey,
 		output: TasksRawKey,
 		handle: saveTaskPlan,
@@ -53,9 +109,14 @@ func NewTaskStep() SiteCreateStep {
 }
 
 func NewImplementStep() SiteCreateStep {
+	def, err := GetImplementDef()
+	if err != nil {
+		panic("failed to get implement definition: " + err.Error())
+	}
+
 	return &implementStep{
 		cnf: stepConfig{Model: ai.GetConfigModelLevel(), SystemPrompt: implementSystemPrompt},
-		def: GetImplementDef,
+		def: def,
 	}
 }
 

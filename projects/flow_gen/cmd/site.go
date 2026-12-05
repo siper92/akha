@@ -44,23 +44,28 @@ func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error)
 		}
 	}()
 
-	siteFlow, err := site.NewSiteBuildFlow(ctx, site.Params{
-		Store:     store,
-		CacheDir:  config.CacheDir,
-		Input:     input,
-		FlowName:  flags.flowName,
-		Step:      flow.StepID(flags.step),
-		SiteGraph: site.SiteFlowGraph,
-		Steps: []site.SiteCreateStep{
+	params, err := site.NewParams().
+		AddStore(store).
+		AddCacheDir(config.CacheDir).
+		AddInput(input).
+		AddFlowName(flags.flowName).
+		OnlyStep(flow.StepID(flags.step)).
+		AddFlowGraph(site.SiteFlowGraph).
+		AddStep(
 			site.NewClarifyStep(),
 			site.NewPlanStep(),
 			site.NewTaskStep(),
 			site.NewImplementStep(),
-		},
-		Services: func(ctx context.Context, run db_sdk.FlowRun) (*service.FlowService, error) {
+		).
+		AddServices(func(ctx context.Context, run db_sdk.FlowRun) (*service.FlowService, error) {
 			return newSiteServices(ctx, config, store, run)
-		},
-	})
+		}).
+		Build()
+	if err != nil {
+		return err
+	}
+
+	siteFlow, err := site.NewSiteBuildFlow(ctx, params)
 	if err != nil {
 		return err
 	}

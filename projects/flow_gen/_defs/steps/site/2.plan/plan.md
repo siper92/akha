@@ -67,9 +67,3 @@ definition: <task definition>
 # story <story name>
 ..
 ```
-
-# @rate
-- is the plan split into clear sections that don't overlap
-- are the tasks in the story unique and properly ordered
-- is the plan relevant to the task
-  - are the steps clear and make sense in the context of the task

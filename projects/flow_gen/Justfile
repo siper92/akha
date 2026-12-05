@@ -31,6 +31,10 @@ site-flow file="_env/_exmp/static/exmp_lvl1.md":
     go run ./cmd site "{{file}}" --debug
 
 [group('run')]
+site-step step flow="" file="_env/_exmp/static/exmp_lvl1.md":
+    go run ./cmd site "{{file}}" --step {{step}} {{ if flow != "" { "--flow " + flow } else { "" } }} --debug
+
+[group('run')]
 step-clarify:
     go run ./cmd site "_env/_exmp/static/exmp_lvl1.md" --step clarify --debug
 

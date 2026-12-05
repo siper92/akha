@@ -18,7 +18,7 @@ var _ SiteCreateStep = (*askStep)(nil)
 type askStep struct {
 	id     flow.StepID
 	cnf    stepConfig
-	def    func() (*parse.MDFlowStep, error)
+	def    *parse.MDFlowStep
 	input  flow.Key[string]
 	output flow.Key[string]
 	handle func(ctx context.Context, s *service.FlowService, d *BuildData, text string) error
@@ -48,17 +48,12 @@ func (a *askStep) Execute(ctx context.Context, s *service.FlowService, d *BuildD
 }
 
 func (a *askStep) prompt(d *BuildData) (string, error) {
-	def, err := a.def()
-	if err != nil {
-		return "", fmt.Errorf("%s definition: %w", a.id, err)
-	}
-
 	input, err := a.input.Get(d)
 	if err != nil {
 		return "", fmt.Errorf("%s input: %w", a.id, err)
 	}
 
-	return defText(def) + "\n\n# @input\n" + input, nil
+	return defText(a.def) + "\n\n# @input\n" + input, nil
 }
 
 func (a *askStep) ask(ctx context.Context, s *service.FlowService, prompt string) (string, error) {

@@ -4,7 +4,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
+	"math"
+	"slices"
 	"strings"
+
+	"github.com/siper92/akha/projects/flow_gen/internal/parse"
 )
 
 var (
@@ -28,25 +33,61 @@ type TaskItem struct {
 	TaskDefinition string `json:"task_definition"`
 }
 
-func TasksSchema() map[string]any {
-	text := map[string]any{"type": "string"}
-	task := object(map[string]any{
-		"task_name":       text,
-		"task_definition": text,
-	}, "task_name", "task_definition")
-	story := object(map[string]any{
-		"story_name":       text,
-		"story_definition": text,
-		"story_aim":        text,
-		"tasks":            map[string]any{"type": "array", "items": task},
-	}, "story_name", "story_definition", "story_aim", "tasks")
+func ExtractSchemaFromDefinition(def *parse.MDFlowStep, defaultSchema map[string]any) (map[string]any, error) {
+	format, ok := parse.ParseFormat(def)
+	if !ok || strings.TrimSpace(format.Body) == "" {
+		return defaultSchema, nil
+	}
 
-	return object(map[string]any{
-		"stories": map[string]any{"type": "array", "items": story},
-	}, "stories")
+	schema, err := ParseFormatToToolShema(format.Body)
+	if err != nil {
+		return defaultSchema, nil
+	}
+
+	return schema, err
 }
 
-func object(properties map[string]any, required ...string) map[string]any {
+func ParseFormatToToolShema(format string) (map[string]any, error) {
+	jsonMap := make(map[string]any)
+	if err := json.Unmarshal([]byte(format), &jsonMap); err != nil {
+		return nil, fmt.Errorf("parse format to tool schema: %w", err)
+	}
+
+	shemaType := jsonMapToShema(jsonMap)
+	return shemaType, nil
+}
+
+func jsonMapToShema(jsonMap any) map[string]any {
+	switch v := jsonMap.(type) {
+	case map[string]any:
+		properties := make(map[string]any, len(v))
+		for key, value := range v {
+			properties[key] = jsonMapToShema(value)
+		}
+		return ToObject(properties, slices.Sorted(maps.Keys(v))...)
+	case []any:
+		items := map[string]any{"type": "string"}
+		if len(v) > 0 {
+			items = jsonMapToShema(v[0])
+		}
+		return map[string]any{"type": "array", "items": items}
+	case float64:
+		if v == math.Trunc(v) {
+			return map[string]any{"type": "integer"}
+		}
+		return map[string]any{"type": "number"}
+	case bool:
+		return map[string]any{"type": "boolean"}
+	case nil:
+		return map[string]any{"type": "null"}
+	default:
+		return map[string]any{"type": "string"}
+	}
+}
+
+func ToObject(properties map[string]any, required ...string) map[string]any {
+	slices.Sort(required)
+
 	return map[string]any{
 		"type":                 "object",
 		"properties":           properties,

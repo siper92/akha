@@ -17,7 +17,7 @@ var _ SiteCreateStep = (*implementStep)(nil)
 
 type implementStep struct {
 	cnf stepConfig
-	def func() (*parse.MDFlowStep, error)
+	def *parse.MDFlowStep
 }
 
 func (i *implementStep) ID() flow.StepID { return ImplementStepID }
@@ -75,12 +75,7 @@ func (i *implementStep) brief(d *BuildData) (string, error) {
 		return "", fmt.Errorf("%s input: %w", ImplementStepID, err)
 	}
 
-	def, err := i.def()
-	if err != nil {
-		return "", fmt.Errorf("%s definition: %w", ImplementStepID, err)
-	}
-
-	return defText(def) + "\n\n# @plan\n" + plan, nil
+	return defText(i.def) + "\n\n# @plan\n" + plan, nil
 }
 
 func (i *implementStep) storySteps(stories []db_sdk.FlowStory, brief string) ([]SiteCreateStep, flow.StepGraph) {

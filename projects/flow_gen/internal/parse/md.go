@@ -35,6 +35,10 @@ func (s MDFlowStep) Section(id string) (TextSection, bool) {
 }
 
 func Parse(doc string) (*MDFlowStep, error) {
+	if doc == "" {
+		return nil, errors.New("flow step empty definition")
+	}
+
 	step := &MDFlowStep{}
 
 	var (
@@ -80,6 +84,7 @@ func Parse(doc string) (*MDFlowStep, error) {
 	if step.name == "" {
 		return nil, ErrMissingID
 	}
+
 	return step, nil
 }
 
