@@ -43,6 +43,15 @@ func ParseFormat(step *MDFlowStep) (Format, bool) {
 	return Format{Kind: DEFAULT_FORMAT_KIND, Body: text}, true
 }
 
+func ExtractFormat(def *MDFlowStep) (string, bool) {
+	format, ok := ParseFormat(def)
+	if !ok || format.Kind != "json" {
+		return "", false
+	}
+
+	return strings.TrimSpace(format.Body), true
+}
+
 func fencedFormat(text string) (Format, bool) {
 	var (
 		f    fence

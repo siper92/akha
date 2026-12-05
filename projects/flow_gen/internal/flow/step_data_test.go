@@ -30,6 +30,7 @@ func DefaultTaskSchema() map[string]any {
 func TestFormatExtractFromMD(t *testing.T) {
 	schemaDef := DefaultTaskSchema()
 	mdDef, err := parse.Parse(fmt.Sprintf(`
+# @id: test1
 # @answers
 ## @format
 %sjson
@@ -49,12 +50,41 @@ func TestFormatExtractFromMD(t *testing.T) {
   ]
 }
 %s`, "```", "```"))
-	taskDef, err := ExtractSchemaFromDefinition(mdDef, nil)
+	taskFormat, err := ExtractSchemaFromDefinition(mdDef, nil)
 	if err != nil {
 		t.Fatalf("failed to parse markdown: %v", err)
 	}
 
-	if !utils.DeepCompareObjects(schemaDef, taskDef) {
+	if !utils.DeepCompareObjects(schemaDef, taskFormat) {
 		t.Fatalf("task schema does not match expected format")
 	}
+
+	mdDef, err = parse.Parse(fmt.Sprintf(`
+	# @id: test1
+	# @answers
+	## @format
+	%sjson
+	%s`, "```", "```"))
+	taskFormat, err = ExtractSchemaFromDefinition(mdDef, nil)
+	if err != nil || taskFormat != nil {
+		t.Fatalf("failed to parse markdown format should be empty")
+	}
+
+	mdDef, err = parse.Parse(fmt.Sprintf(`
+# @id: test1
+# @answers
+## @format
+%s
+{
+  "stories": [
+    {
+    }
+  ]
+}
+%s`, "```", "```"))
+	taskFormat, err = ExtractSchemaFromDefinition(mdDef, nil)
+	if err != nil || taskFormat != nil {
+		t.Fatalf("failed to parse markdown format should be empty")
+	}
+
 }

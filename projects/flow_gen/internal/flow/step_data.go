@@ -34,12 +34,12 @@ type TaskItem struct {
 }
 
 func ExtractSchemaFromDefinition(def *parse.MDFlowStep, defaultSchema map[string]any) (map[string]any, error) {
-	format, ok := parse.ParseFormat(def)
-	if !ok || strings.TrimSpace(format.Body) == "" {
+	format, ok := parse.ExtractFormat(def)
+	if !ok || format == "" {
 		return defaultSchema, nil
 	}
 
-	schema, err := ParseFormatToToolShema(format.Body)
+	schema, err := ParseFormatToToolShema(format)
 	if err != nil {
 		return defaultSchema, nil
 	}
@@ -101,6 +101,7 @@ func ParseTaskPlan(text string) (TaskPlan, error) {
 	if err := json.Unmarshal([]byte(text), &plan); err != nil {
 		return plan, fmt.Errorf("tasks answer: %w", err)
 	}
+
 	return plan, plan.Validate()
 }
 
@@ -108,19 +109,23 @@ func (p TaskPlan) Validate() error {
 	if len(p.Stories) == 0 {
 		return ErrNoTasks
 	}
+
 	for i, story := range p.Stories {
 		if blank(story.StoryName) || blank(story.StoryDefinition) {
 			return fmt.Errorf("%w: story %d", ErrMissingField, i+1)
 		}
+
 		if len(story.Tasks) == 0 {
 			return fmt.Errorf("%w: story %s", ErrNoTasks, story.StoryName)
 		}
+
 		for j, task := range story.Tasks {
 			if blank(task.TaskName) || blank(task.TaskDefinition) {
 				return fmt.Errorf("%w: story %s task %d", ErrMissingField, story.StoryName, j+1)
 			}
 		}
 	}
+
 	return nil
 }
 
