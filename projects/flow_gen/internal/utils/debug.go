@@ -1,4 +1,4 @@
-package debug
+package utils
 
 import (
 	"fmt"
@@ -9,10 +9,9 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/siper92/akha/projects/flow_gen/internal/cfg"
 )
 
-const logFile = "debug.log"
+const logFile = "log"
 
 type Level int
 
@@ -26,13 +25,13 @@ const (
 func (l Level) String() string {
 	switch l {
 	case LevelDebug:
-		return cfg.DebugLevelDebug
+		return DebugLevelDebug
 	case LevelWarn:
-		return cfg.DebugLevelWarn
+		return DebugLevelWarn
 	case LevelError:
-		return cfg.DebugLevelError
+		return DebugLevelError
 	default:
-		return cfg.DebugLevelInfo
+		return DebugLevelInfo
 	}
 }
 
@@ -59,11 +58,11 @@ func levelColor(level Level) *color.Color {
 
 func parseLevel(name string) Level {
 	switch name {
-	case cfg.DebugLevelDebug:
+	case DebugLevelDebug:
 		return LevelDebug
-	case cfg.DebugLevelWarn:
+	case DebugLevelWarn:
 		return LevelWarn
-	case cfg.DebugLevelError:
+	case DebugLevelError:
 		return LevelError
 	default:
 		return LevelInfo
@@ -85,7 +84,7 @@ var (
 
 func Debugger() DebuggerService {
 	once.Do(func() {
-		debugger = newLogger(cfg.Get())
+		debugger = newLogger(Get())
 	})
 
 	return debugger
@@ -109,11 +108,11 @@ type logger struct {
 
 var _ DebuggerService = (*logger)(nil)
 
-func newLogger(c *cfg.Config) *logger {
+func newLogger(c *Config) *logger {
 	return &logger{
 		dir:    filepath.Join(c.CacheDir, "debug"),
 		level:  parseLevel(c.DebugLevel),
-		toFile: c.DebugOutput == cfg.DebugOutputFile,
+		toFile: c.DebugOutput == DebugOutputFile,
 		out:    os.Stdout,
 	}
 }

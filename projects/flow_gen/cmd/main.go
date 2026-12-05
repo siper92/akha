@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/siper92/akha/projects/flow_gen/internal/debug"
+	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 	"github.com/spf13/cobra"
 )
 
@@ -15,7 +15,7 @@ func main() {
 	defer stop()
 
 	if err := newRootCmd().ExecuteContext(ctx); err != nil {
-		debug.Error("%v", err)
+		utils.Error("%v", err)
 		stop()
 		os.Exit(1)
 	}

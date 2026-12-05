@@ -29,3 +29,7 @@ gen: clear gen-sqlc
 [group('run')]
 site-build file="_exmp/static/exmp_lvl1.md":
     go run ./cmd site "_env/{{file}}" --debug
+
+[group('run')]
+site-step step="clarify" file="_exmp/static/exmp_lvl1.md":
+    go run ./cmd site "_env/{{file}}" --step {{step}} --debug

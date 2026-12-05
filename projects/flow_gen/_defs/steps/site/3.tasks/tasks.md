@@ -62,3 +62,6 @@ use the site type stated in the plan and order the stories for it
 ````json
 
 ````
+
+the least data provided in initial input the less the number of steps executed
+ - moto: min info min output, task and steps

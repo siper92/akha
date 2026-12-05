@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/siper92/akha/projects/flow_gen/internal/cfg"
+	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 )
 
 var (
@@ -68,7 +68,7 @@ type Response struct {
 }
 
 func GetConfigModelLevel() AIModelLevel {
-	c := cfg.Get()
+	c := utils.Get()
 	if strings.Contains(c.Model, "haiku") {
 		return AIModelLevelBasic
 	} else if strings.Contains(c.Model, "sonnet") {

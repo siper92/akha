@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/siper92/akha/projects/flow_gen/internal/debug"
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	db_sdk "github.com/siper92/akha/projects/flow_gen/internal/sdk/db-sdk"
 	"github.com/siper92/akha/projects/flow_gen/internal/service"
@@ -15,6 +14,7 @@ import (
 	"github.com/siper92/akha/projects/flow_gen/internal/service/ai/tools"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/db"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/metrics"
+	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 )
 
 var (
@@ -40,11 +40,11 @@ func (st *storyStep) Execute(ctx context.Context, s *service.FlowService, _ *Bui
 		return flow.Result{}, err
 	}
 
-	debug.Debug("step %s: story %q, %d tasks", st.ID(), st.story.StoryName, len(tasks))
+	utils.Debug("step %s: story %q, %d tasks", st.ID(), st.story.StoryName, len(tasks))
 
 	for _, task := range tasks {
 		if task.TaskStatus == db.StatusCompleted {
-			debug.Debug("step %s: task %d %q skipped, already completed", st.ID(), task.Position, task.TaskName)
+			utils.Debug("step %s: task %d %q skipped, already completed", st.ID(), task.Position, task.TaskName)
 			continue
 		}
 		if err := st.runTask(ctx, s, task); err != nil {
@@ -63,12 +63,12 @@ func (st *storyStep) runTask(ctx context.Context, s *service.FlowService, task d
 		return err
 	}
 
-	debug.Debug("step %s: task %d %q start", st.ID(), task.Position, task.TaskName)
+	utils.Debug("step %s: task %d %q start", st.ID(), task.Position, task.TaskName)
 	err := st.implement(ctx, s, task)
 	if err != nil {
-		debug.Debug("step %s: task %d %q failed: %v", st.ID(), task.Position, task.TaskName, err)
+		utils.Debug("step %s: task %d %q failed: %v", st.ID(), task.Position, task.TaskName, err)
 	} else {
-		debug.Debug("step %s: task %d %q end", st.ID(), task.Position, task.TaskName)
+		utils.Debug("step %s: task %d %q end", st.ID(), task.Position, task.TaskName)
 	}
 
 	return errors.Join(err, s.DB().FinishTask(context.WithoutCancel(ctx), task.ID, err))

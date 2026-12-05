@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/siper92/akha/projects/flow_gen/internal/debug"
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	"github.com/siper92/akha/projects/flow_gen/internal/parse"
 	db_sdk "github.com/siper92/akha/projects/flow_gen/internal/sdk/db-sdk"
 	"github.com/siper92/akha/projects/flow_gen/internal/service"
+	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 )
 
 var _ SiteCreateStep = (*implementStep)(nil)
@@ -39,7 +39,7 @@ func (i *implementStep) Execute(ctx context.Context, s *service.FlowService, d *
 		return flow.Result{}, flow.ErrNoTasks
 	}
 
-	debug.Debug("step %s: %d stories", ImplementStepID, len(stories))
+	utils.Debug("step %s: %d stories", ImplementStepID, len(stories))
 
 	brief, err := i.brief(d)
 	if err != nil {

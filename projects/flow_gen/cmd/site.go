@@ -5,37 +5,40 @@ import (
 	"fmt"
 	"path/filepath"
 
+	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 	"github.com/spf13/cobra"
 
-	"github.com/siper92/akha/projects/flow_gen/internal/cfg"
-	"github.com/siper92/akha/projects/flow_gen/internal/debug"
+	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	"github.com/siper92/akha/projects/flow_gen/internal/flow/site"
+	db_sdk "github.com/siper92/akha/projects/flow_gen/internal/sdk/db-sdk"
+	"github.com/siper92/akha/projects/flow_gen/internal/service"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/ai"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/db"
+	"github.com/siper92/akha/projects/flow_gen/internal/service/metrics"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/vfs"
 )
 
 const (
-	flagDebug    = "debug"
-	flagLogLevel = "log-level"
+	flagDebug = "debug"
 )
 
 type siteFlags struct {
 	configPath string
 	flowName   string
+	step       string
 	logLevel   string
 	debug      bool
 }
 
-func (f siteFlags) configOptions() []cfg.Option {
+func (f siteFlags) configOptions() []utils.Option {
 	if f.debug {
-		return []cfg.Option{
-			cfg.WithDebugLevel(cfg.DebugLevelDebug),
-			cfg.WithDebugOutput(cfg.DebugOutputStdout),
+		return []utils.Option{
+			utils.WithDebugLevel(utils.DebugLevelDebug),
+			utils.WithDebugOutput(utils.DebugOutputStdout),
 		}
 	}
 	if f.logLevel != "" {
-		return []cfg.Option{cfg.WithDebugLevel(f.logLevel)}
+		return []utils.Option{utils.WithDebugLevel(f.logLevel)}
 	}
 
 	return nil
@@ -54,29 +57,22 @@ func newSiteCmd() *cobra.Command {
 
 	cmd.Flags().StringVar(&flags.configPath, "config", "", "config file, default is .env")
 	cmd.Flags().StringVar(&flags.flowName, "flow", "", "name of a flow to continue")
-	cmd.Flags().StringVar(&flags.logLevel, flagLogLevel, "", "log level: debug, info, warn or error, default is the config value")
+	cmd.Flags().StringVar(&flags.step, "step", "", "run only this step, later steps need --flow")
 	cmd.Flags().BoolVar(&flags.debug, flagDebug, false, "set the log level to debug and log to the console")
-	cmd.MarkFlagsMutuallyExclusive(flagDebug, flagLogLevel)
 
 	return cmd
 }
 
 func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error) {
-	config, err := cfg.Load(flags.configPath, flags.configOptions()...)
+	config, err := utils.Load(flags.configPath, flags.configOptions()...)
 	if err != nil {
 		return err
 	}
-
-	debug.Debug("config: log_level=%s db=%s cache=%s output=%s model=%s max_tokens=%d max_tool_rounds=%d",
-		config.DebugLevel, config.DB, config.CacheDir, config.OutputDir,
-		config.Model, config.MaxTokens, config.MaxToolRounds)
 
 	input, err := readInput(ctx, inputPath)
 	if err != nil {
 		return err
 	}
-
-	debug.Debug("input: %s, %d bytes", inputPath, len(input))
 
 	store, err := db.Open(ctx, config.DB)
 	if err != nil {
@@ -90,17 +86,26 @@ func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error)
 	}()
 
 	siteFlow, err := site.NewSiteBuildFlow(ctx, site.Params{
-		Config:   config,
 		Store:    store,
-		AI:       ai.NewAnthropic(config),
+		CacheDir: config.CacheDir,
 		Input:    input,
 		FlowName: flags.flowName,
+		Step:     flow.StepID(flags.step),
+		Steps: []site.SiteCreateStep{
+			site.NewClarifyStep(),
+			site.NewPlanStep(),
+			site.NewTaskStep(),
+			site.NewImplementStep(),
+		},
+		Services: func(ctx context.Context, run db_sdk.FlowRun) (*service.FlowService, error) {
+			return newSiteServices(ctx, config, store, run)
+		},
 	})
 	if err != nil {
 		return err
 	}
 
-	debug.Info("flow: %s, step: %s", siteFlow.Name(), siteFlow.Info().CurrentStep())
+	utils.Info("flow: %s, step: %s", siteFlow.Name(), siteFlow.Info().CurrentStep())
 	result := siteFlow.Run(ctx)
 
 	if result.Err != nil {
@@ -108,12 +113,37 @@ func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error)
 	}
 
 	for _, record := range result.History {
-		debug.Info("%s: %s in %s", record.Step, record.Result.Outcome, record.Duration)
+		utils.Info("%s: %s in %s", record.Step, record.Result.Outcome, record.Duration)
 	}
 
-	debug.Info("site: %s", filepath.Join(config.OutputDir, siteFlow.Name()))
+	utils.Info("site: %s", filepath.Join(config.OutputDir, siteFlow.Name()))
 
 	return nil
+}
+
+func newSiteServices(ctx context.Context, config *utils.Config, store db.Store, run db_sdk.FlowRun) (*service.FlowService, error) {
+	cache, err := vfs.NewDisk(filepath.Join(config.CacheDir, run.Name))
+	if err != nil {
+		return nil, err
+	}
+
+	output, err := vfs.NewDisk(filepath.Join(config.OutputDir, run.Name))
+	if err != nil {
+		return nil, err
+	}
+
+	recorder, err := metrics.NewRecorder(ctx, run.ID, store, cache)
+	if err != nil {
+		return nil, err
+	}
+
+	return service.NewFlowService(service.Params{
+		AI:      ai.NewAnthropic(config),
+		Output:  output,
+		Cache:   cache,
+		DB:      store,
+		Metrics: recorder,
+	}), nil
 }
 
 func readInput(ctx context.Context, path string) (string, error) {
@@ -122,5 +152,7 @@ func readInput(ctx context.Context, path string) (string, error) {
 		return "", err
 	}
 
-	return dir.ReadFile(ctx, filepath.Base(path))
+	input, err := dir.ReadFile(ctx, filepath.Base(path))
+	utils.Debug("input: %s, %d bytes", path, len(input))
+	return input, err
 }

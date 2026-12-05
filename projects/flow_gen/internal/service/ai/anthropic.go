@@ -8,8 +8,7 @@ import (
 
 	"github.com/anthropics/anthropic-sdk-go/v2"
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
-	"github.com/siper92/akha/projects/flow_gen/internal/cfg"
-	"github.com/siper92/akha/projects/flow_gen/internal/debug"
+	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 )
 
 var levelModels = map[AIModelLevel]string{
@@ -27,7 +26,7 @@ type Anthropic struct {
 
 var _ Client = (*Anthropic)(nil)
 
-func NewAnthropic(c *cfg.Config) *Anthropic {
+func NewAnthropic(c *utils.Config) *Anthropic {
 	opts := []option.RequestOption{}
 	if c.AnthropicAPIKey != "" {
 		opts = append(opts, option.WithAPIKey(c.AnthropicAPIKey))
@@ -63,22 +62,22 @@ func (a *Anthropic) Run(ctx context.Context, req Request) (Response, error) {
 		out: Response{Model: model},
 	}
 
-	debug.Debug("ai: call start: model=%s level=%q tools=%d format=%t", model, req.Model, len(req.Tools), len(req.Format) > 0)
+	utils.Debug("ai: call start: model=%s level=%q tools=%d format=%t", model, req.Model, len(req.Tools), len(req.Format) > 0)
 	if req.System != "" {
-		debug.Debug("ai: system:\n%s", req.System)
+		utils.Debug("ai: system:\n%s", req.System)
 	}
-	//debug.Debug("ai: input:\n%s", req.Prompt)
+	//utils.Debug("ai: input:\n%s", req.Prompt)
 
 	start := time.Now()
 	err = conv.exec(ctx)
 	conv.out.Duration = time.Since(start)
 
 	usage := conv.out.Usage
-	debug.Debug("ai: call end: model=%s rounds=%d tool_calls=%d tokens in=%d out=%d cache_read=%d cache_write=%d in %s",
+	utils.Debug("ai: call end: model=%s rounds=%d tool_calls=%d tokens in=%d out=%d cache_read=%d cache_write=%d in %s",
 		model, conv.out.Rounds, conv.out.ToolCalls, usage.InputTokens, usage.OutputTokens,
 		usage.CacheReadTokens, usage.CacheWriteTokens, conv.out.Duration)
 	if err != nil {
-		debug.Debug("ai: call failed: model=%s: %v", model, err)
+		utils.Debug("ai: call failed: model=%s: %v", model, err)
 	}
 
 	return conv.out, err
@@ -107,17 +106,17 @@ type conversation struct {
 
 func (c *conversation) exec(ctx context.Context) error {
 	for round := 0; round < c.api.maxRounds; round++ {
-		debug.Debug("ai: round %d request: model=%s messages=%d", round+1, c.model, len(c.messages))
+		utils.Debug("ai: round %d request: model=%s messages=%d", round+1, c.model, len(c.messages))
 		started := time.Now()
 		msg, err := c.send(ctx)
 		c.record(msg)
 		//if c.out.Text != "" {
-		//	debug.Debug("ai: round %d output:\n%s", round+1, c.out.Text)
+		//	utils.Debug("ai: round %d output:\n%s", round+1, c.out.Text)
 		//}
 		if err != nil {
 			return fmt.Errorf("ai: message: %w", err)
 		}
-		debug.Debug("ai: round %d response: model=%s stop=%s tokens in=%d out=%d in %s",
+		utils.Debug("ai: round %d response: model=%s stop=%s tokens in=%d out=%d in %s",
 			round+1, msg.Model, msg.StopReason, msg.Usage.InputTokens, msg.Usage.OutputTokens, time.Since(started))
 
 		switch msg.StopReason {
@@ -230,20 +229,20 @@ func (c *conversation) callTools(ctx context.Context, msg *anthropic.Message) []
 }
 
 func (c *conversation) call(ctx context.Context, use anthropic.ToolUseBlock) anthropic.ContentBlockParamUnion {
-	debug.Debug("ai: tool %s input:\n%s", use.Name, use.Input)
+	utils.Debug("ai: tool %s input:\n%s", use.Name, use.Input)
 
 	tool, ok := c.tools[use.Name]
 	if !ok {
-		debug.Warn("ai: tool %s unknown", use.Name)
+		utils.Warn("ai: tool %s unknown", use.Name)
 		return anthropic.NewToolResultBlock(use.ID, "unknown tool: "+use.Name, true)
 	}
 
 	result, err := tool.Call(ctx, use.Input)
 	if err != nil {
-		debug.Warn("ai: tool %s failed: %v", use.Name, err)
+		utils.Warn("ai: tool %s failed: %v", use.Name, err)
 		return anthropic.NewToolResultBlock(use.ID, err.Error(), true)
 	}
 
-	debug.Debug("ai: tool %s ok: %d bytes, output:\n%s", use.Name, len(result), result)
+	utils.Debug("ai: tool %s ok: %d bytes, output:\n%s", use.Name, len(result), result)
 	return anthropic.NewToolResultBlock(use.ID, result, false)
 }

@@ -1,4 +1,4 @@
-package cfg
+package utils
 
 import (
 	"errors"
@@ -111,6 +111,11 @@ func Load(path string, opts ...Option) (*Config, error) {
 	}
 
 	current.Store(c)
+
+	Debug("config: log_level=%s db=%s cache=%s output=%s model=%s max_tokens=%d max_tool_rounds=%d",
+		c.DebugLevel, c.DB, c.CacheDir, c.OutputDir,
+		c.Model, c.MaxTokens, c.MaxToolRounds)
+
 	return c, nil
 }
 

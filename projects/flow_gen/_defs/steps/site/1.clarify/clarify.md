@@ -1,54 +1,72 @@
 # @id: clarify
 # @idea
-clarify task idea and purpose
- - the goal and what needs to be achieved
-think of what is needed to achieve the task
-is there any unknowns 
- - what information is needed for maximum clarity
 
-choose exactly one site type from @site_types
- - use the simplest type that covers the task
- - state the chosen type and the reason in the answer
- - the next step only sees this answer, include everything that is needed to plan the site
+## general
+the what of the task 
+  - what needs to be done - the goal of the task
+  - what's missing in the prompt
+  - what resources do you have available
+  - what will be needed after implementation
+    - how will the result be used
+  - what's the environment in witch the task is executed
+    - technology, tools, libraries, frameworks, etc.
 
-# @site_types
-- single_page: one page site
-  - static html, css and js files, no build and no backend
-  - use when all the content fits in one page and rarely changes
-- multi_page: multiple statically generated pages
-  - html, css and js, served with nginx or a similar server
-  - built and bundled with a go script
-  - has a layout, a config and content inserted from a data source
-    - the data source is MD files by default
-  - use when there are many pages or repeated content and no data changes on request
-- backend: site with a server and data from a DB
-  - go server with gin, data from sqlite3 accessed with sqlc
-  - html, css and js for the frontend
-  - use when data is created, changed or queried by the visitors or the owner at runtime
+## site
+what type of website it is:
+- static or dynamic
+  - will it be generated ready 
+    - data included - eg: ready to be served 
+  - or it needs to be build/pre-build
+    - does it need to be rebuilt on every change
+    - when does the build happen
+- does it have backend
+  - is it an API
+  - is it rendered on the fly data
+- single page or multi page
 
-# @rules
-- allowed languages: go, html, css, js
-  - MD is allowed only as content
-  - SQL is allowed only as the sqlc schema and queries
-- allowed go frameworks: gin, cobra, viper, sqlc
-- the DB is always sqlite3
-- js is pure, without frameworks or libraries
-- css is pure, without frameworks or libraries
-  - always use variables for colors, fonts, sizes and spacing
-- anything not listed is forbidden
-- when the input asks for something that is not allowed, replace it with the allowed equivalent and state the replacement
-- state an assumption for all missing information, never leave a question open
+a website is just an UI for data
+- doe's it have different type of audiences
+  - for example: what type of users will be there
+  - visitors, members, admins, etc.
+- what it tries to convey to different audiences:
+  - a new user, a returning user
+  - admin / site owner
+- so think what this data will need to show
+  - and how to show it most optimally - shortest path matter
+- pages and routing
+  - pages layout, and navigation between them
+    - don't spend too much time on planing page elements, just make sure you have clear picture of overall page structure
+  - what's the menu structure
 
-# @questions
-- which site type is it and why
-- what pages and sections does the site have
-- what is the content and where does it come from
-- for multi_page: what are the layout, the config values and the data source
-- for backend: what are the entities, their fields, the routes and who can change the data
-- what is the visual style: colors, fonts, sizes and spacing
-- which requested technologies were replaced and with what
-- what is the task about
-- what is the goal of the task
-- what is the expected result of the task
-- what is the input data for the task
-  - is there any missing information needed to complete the task
+what is the style of the site
+  - flat, material
+  - what are the main colors - and how do they contrast
+    - how is the idea connected to the color/style
+what assets will be needed:
+  - images, fonts, icons, etc.
+
+# process that will be used is clarify, plan, tasks, implement
+
+where next step is:
+ - plan - how will the task be implemented 
+   - what types, interfaces, components, and packages will be needed
+ steps after that:
+ - tasks - how will the plan implemented in two levels:
+   - stories: larger incentives in the completion of the task
+   - tasks: steps in the story to be completed
+ finally with implement - APO calls with tools to do the tasks
+
+!!! DO NOT DO ANYTHING IN THESE STEPS, JUST THINK AND CLARIFY
+
+# do
+ - think of concepts and clarify them in the context of the task
+ - skip concrete implementation details 
+   - like types, interfaces, file structure
+ - use simple formatting - lists, headings, paragraphs, blocks, sections
+   - use lists with bullet points on levels to encode relation
+ - do include: assumptions - section where every assumption made is listed
+
+# don't
+- write code, test type or project structure
+- write comments
+- use complex formatting - emojis, tables, etc

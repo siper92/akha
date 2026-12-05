@@ -24,6 +24,7 @@ task: unit of work ran in a step
 
 # do
  - use sqlc via `just gen` to generate the DB tables and queries
+ - use only the source map if available in _env/.dev_cache/source_map_flow_gen_<date_time>.goyml
 
 # don't`
 - use external libraries

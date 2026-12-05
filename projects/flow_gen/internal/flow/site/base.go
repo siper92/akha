@@ -70,9 +70,9 @@ func defText(def *parse.MDFlowStep) string {
 	return strings.Join(parts, "\n\n")
 }
 
-func inputFile(id flow.StepID) string { return string(id) + "_input" }
+func inputFile(id flow.StepID) string { return string(id) + "_input.md" }
 
-func outputFile(id flow.StepID) string { return string(id) + "_output" }
+func outputFile(id flow.StepID) string { return string(id) + "_output.md" }
 
 var siteFlowGraph = flow.StepGraph{
 	ClarifyStepID:   {flow.OutcomeOK: {Next: PlanStepID}},
