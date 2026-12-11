@@ -14,8 +14,8 @@ the what of the task
 ## site
 what type of website it is:
 - static or dynamic
-  - will it be generated ready 
-    - data included - eg: ready to be served 
+  - will it be generated ready
+    - data included - eg: ready to be served
   - or it needs to be build/pre-build
     - does it need to be rebuilt on every change
     - when does the build happen

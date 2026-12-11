@@ -44,6 +44,7 @@ func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error)
 		}
 	}()
 
+	// ######################################################
 	params, err := site.NewParams().
 		AddStore(store).
 		AddCacheDir(config.CacheDir).
@@ -72,7 +73,7 @@ func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error)
 
 	utils.Info("flow: %s, step: %s", siteFlow.Name(), siteFlow.Info().CurrentStep())
 	result := siteFlow.Run(ctx)
-
+	// ######################################################
 	if result.Err != nil {
 		return fmt.Errorf("%w, continue with --flow %s", result.Err, siteFlow.Name())
 	}
@@ -101,6 +102,7 @@ func (f siteFlags) configOptions() []utils.Option {
 			utils.WithDebugOutput(utils.DebugOutputStdout),
 		}
 	}
+
 	if f.logLevel != "" {
 		return []utils.Option{utils.WithDebugLevel(f.logLevel)}
 	}
@@ -160,5 +162,6 @@ func readInput(ctx context.Context, path string) (string, error) {
 
 	input, err := dir.ReadFile(ctx, filepath.Base(path))
 	utils.Debug("input: %s, %d bytes", path, len(input))
+
 	return input, err
 }

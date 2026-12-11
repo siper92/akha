@@ -76,6 +76,7 @@ func (b *BasicFlow[S, D]) Run(ctx context.Context) FlowResult {
 	)
 	id := b.params.StartStep
 	utils.Debug("flow %s: run=%s start, first step: %s", b.params.Name, b.params.RunID, id)
+
 	for id != FinalStepID {
 		if id == ErrorStepID {
 			return b.result(StatusFailed, last, err)
