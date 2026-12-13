@@ -40,8 +40,8 @@ test-step step:
 
 [group('run')]
 step-clarify:
-    go run ./cmd site "_env/_exmp/static/exmp_lvl1.md" --step clarify --debug
+    go run ./cmd/gen site "_env/_exmp/static/exmp_lvl1.md" --step clarify --debug
 
 [group('run')]
 step-plan:
-    go run ./cmd site "_env/_exmp/static/exmp_lvl1.md" --step plan --debug
+    go run ./cmd/gen site "_env/_exmp/static/exmp_lvl1.md" --step plan --debug
