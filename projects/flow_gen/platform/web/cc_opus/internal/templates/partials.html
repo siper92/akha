@@ -1,0 +1,100 @@
+{{/* status: Status */}}
+{{define "status"}}<span class="badge {{.Badge}}"><span class="h-1.5 w-1.5 rounded-full {{.Dot}}{{if .Live}} animate-pulse{{end}}"></span>{{.Label}}</span>{{end}}
+
+{{/* stats: []Stat */}}
+{{define "stats"}}
+<dl class="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-px overflow-hidden rounded-card border border-line bg-line shadow-card">
+  {{range .}}
+  <div class="bg-surface px-4 py-3">
+    <dt class="label">{{.Label}}</dt>
+    <dd class="mt-1 truncate text-lg font-semibold tabular-nums">{{.Value}}</dd>
+    {{with .Hint}}<dd class="text-xs text-ink-faint">{{.}}</dd>{{end}}
+  </div>
+  {{end}}
+</dl>
+{{end}}
+
+{{/* rail: []RailItem — the step pipeline */}}
+{{define "rail"}}
+<ol class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+  {{range .}}
+  <li>
+    <a href="{{.Href}}" class="group block h-full rounded-card border bg-surface p-3 shadow-card transition {{if .Active}}border-accent ring-1 ring-accent{{else}}border-line hover:border-line-strong{{end}}">
+      <div class="flex items-center justify-between gap-2">
+        <span class="mono text-ink-faint">{{.Dir}}</span>
+        {{template "status" .Status}}
+      </div>
+      <div class="mt-2 font-semibold group-hover:text-accent">{{.Title}}</div>
+      <div class="mt-1 flex flex-wrap gap-x-3 text-xs tabular-nums text-ink-muted">
+        <span>{{dur .Usage.Duration}}</span>
+        <span>{{compact .Usage.TotalTokens}} tok</span>
+        <span>{{usd .Usage.CostUSD}}</span>
+      </div>
+      <div class="mt-3 h-1 rounded-full {{.Status.Dot}}"></div>
+    </a>
+  </li>
+  {{end}}
+</ol>
+{{end}}
+
+{{/* tabs: []TabLink */}}
+{{define "tabs"}}
+<nav class="flex gap-1 overflow-x-auto border-b border-line">
+  {{range .}}
+  <a href="{{.Href}}" class="-mb-px flex items-center whitespace-nowrap border-b-2 px-3 py-2 font-medium {{if .Active}}border-accent text-ink{{else}}border-transparent text-ink-muted hover:text-ink{{end}}">
+    {{.Label}}
+    {{if .Count}}<span class="ml-1.5 rounded-full bg-surface-sunken px-1.5 py-0.5 text-[11px] tabular-nums text-ink-muted">{{.Count}}</span>{{end}}
+  </a>
+  {{end}}
+</nav>
+{{end}}
+
+{{/* fileref: FileRef */}}
+{{define "fileref"}}
+<a href="{{.Href}}" class="group flex items-center gap-3 rounded-md border border-line bg-surface px-3 py-2 hover:border-line-strong">
+  <span class="grid h-7 w-9 shrink-0 place-items-center rounded font-mono text-[10px] font-semibold uppercase {{.Kind.Chip}}">{{.Kind.Short}}</span>
+  <span class="min-w-0">
+    <span class="block truncate font-medium group-hover:text-accent">{{.Label}}</span>
+    <span class="mono block truncate text-ink-faint">{{.Path}}</span>
+  </span>
+</a>
+{{end}}
+
+{{/* doc: FileDoc — a file preview card */}}
+{{define "doc"}}
+<section class="card overflow-hidden">
+  <header class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+    <div class="flex min-w-0 items-center gap-2">
+      <span class="grid h-6 w-8 shrink-0 place-items-center rounded font-mono text-[10px] font-semibold uppercase {{.Kind.Chip}}">{{.Kind.Short}}</span>
+      <span class="mono truncate text-ink-muted">{{.Path}}</span>
+    </div>
+    <a href="{{.Href}}" class="link shrink-0 text-xs">Open · {{.Size}}</a>
+  </header>
+  <pre class="mono max-h-96 overflow-auto whitespace-pre-wrap bg-surface-muted px-4 py-3 leading-relaxed text-ink">{{.Content}}</pre>
+</section>
+{{end}}
+
+{{/* stephead: StepFrame — header shared by all step pages */}}
+{{define "stephead"}}
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div class="min-w-0">
+    <div class="mono text-ink-faint">
+      <a class="link" href="{{.Run.Href}}">{{.Run.ID}}</a> · step {{.Step.Index}} of {{len .Rail}} · {{.Step.Dir}}
+    </div>
+    <h1 class="mt-1 flex items-center gap-3 text-2xl font-semibold tracking-tight">{{.Step.Title}} {{template "status" .Step.Status}}</h1>
+    <p class="mt-1 max-w-2xl text-ink-muted">{{.Step.Purpose}}</p>
+  </div>
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
+    <dt class="text-ink-faint">Started</dt><dd class="mono text-right">{{clock .Step.StartedAt}}</dd>
+    <dt class="text-ink-faint">Duration</dt><dd class="mono text-right">{{dur .Step.Usage.Duration}}</dd>
+    <dt class="text-ink-faint">Model</dt><dd class="mono text-right">{{or .Step.Usage.Model "—"}}</dd>
+  </dl>
+</div>
+<div class="mt-6">{{template "rail" .Rail}}</div>
+<div class="mt-8">{{template "tabs" .Tabs}}</div>
+{{end}}
+
+{{/* empty: string — an empty-state panel */}}
+{{define "empty"}}
+<div class="rounded-card border border-dashed border-line-strong bg-surface px-6 py-12 text-center text-ink-muted">{{.}}</div>
+{{end}}

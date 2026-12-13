@@ -1,0 +1,70 @@
+{{/* StepPage */}}
+{{define "content"}}
+{{template "stephead" .}}
+
+{{with .Detail.Error}}
+<div class="mt-6 rounded-card border border-fail/30 bg-fail-soft px-4 py-3 text-fail">
+  <div class="label text-fail">Step failed</div>
+  <div class="mono mt-1">{{.}}</div>
+</div>
+{{end}}
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    {{if .Step.HasWork}}
+      {{if .Detail.Stories}}
+      <section class="space-y-3">
+        <h2 class="label">Stories</h2>
+        {{range .Detail.Stories}}
+        <a href="{{$.Step.StoriesHref}}" class="card flex items-center gap-4 px-4 py-3 hover:border-line-strong">
+          <span class="mono text-ink-faint">{{.Code}}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block font-medium">{{.Title}}</span>
+            <span class="block truncate text-ink-muted">{{.Summary}}</span>
+          </span>
+          <span class="flex items-center gap-2">
+            <span class="h-1.5 w-20 overflow-hidden rounded-full bg-surface-sunken"><span class="block h-full rounded-full {{.Status.Dot}}" style="width: {{.Progress}}%"></span></span>
+            <span class="tabular-nums text-ink-muted">{{.Done}}/{{len .Tasks}}</span>
+          </span>
+          {{template "status" .Status}}
+        </a>
+        {{end}}
+      </section>
+      {{else}}
+        {{template "empty" "This step has not started yet — stories appear once the tasks step has produced them."}}
+      {{end}}
+    {{else if .Detail.Input.Path}}
+      <div>
+        <h2 class="label mb-2">Input</h2>
+        {{template "doc" .Detail.Input}}
+      </div>
+      <div>
+        <h2 class="label mb-2">Output</h2>
+        {{template "doc" .Detail.Output}}
+      </div>
+    {{else}}
+      {{template "empty" "This step has not run yet."}}
+    {{end}}
+  </div>
+
+  <aside class="space-y-6">
+    <section>
+      <h2 class="label mb-2">Prompt template</h2>
+      {{template "fileref" .Detail.Prompt}}
+    </section>
+    {{if .Detail.Input.Path}}
+    <section>
+      <h2 class="label mb-2">Files</h2>
+      <div class="space-y-2">
+        {{template "fileref" .Detail.Input.FileRef}}
+        {{template "fileref" .Detail.Output.FileRef}}
+      </div>
+    </section>
+    {{end}}
+    <section>
+      <h2 class="label mb-2">Usage</h2>
+      {{template "stats" .Step.Usage.Stats}}
+    </section>
+  </aside>
+</div>
+{{end}}

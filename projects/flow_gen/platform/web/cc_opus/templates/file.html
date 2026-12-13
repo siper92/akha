@@ -1,0 +1,24 @@
+{{/* FilePage */}}
+{{define "content"}}
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div class="min-w-0">
+    <div class="mono text-ink-faint"><a class="link" href="{{.Run.Href}}">{{.Run.ID}}</a> / {{.File.Path}}</div>
+    <h1 class="mt-1 flex items-center gap-3 text-2xl font-semibold tracking-tight">
+      <span class="grid h-7 w-10 place-items-center rounded font-mono text-[11px] font-semibold uppercase {{.File.Kind.Chip}}">{{.File.Kind.Short}}</span>
+      <span class="truncate font-mono">{{.File.Name}}</span>
+    </h1>
+  </div>
+  <div class="text-xs text-ink-muted">{{len .File.Lines}} lines · {{.File.Size}}</div>
+</div>
+
+<section class="card mt-6 overflow-x-auto">
+  <div class="mono min-w-max py-3 leading-relaxed">
+    {{range .File.Lines}}
+    <div class="flex hover:bg-surface-muted">
+      <span class="w-12 shrink-0 select-none pr-4 text-right text-ink-faint">{{.N}}</span>
+      <span class="whitespace-pre pr-6">{{.Text}}</span>
+    </div>
+    {{end}}
+  </div>
+</section>
+{{end}}

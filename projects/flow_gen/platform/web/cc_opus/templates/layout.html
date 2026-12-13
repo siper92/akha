@@ -1,0 +1,43 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · {{.AppTitle}}</title>
+  <link rel="stylesheet" href="/asset/main.css">
+</head>
+<body class="min-h-screen bg-surface-muted font-sans text-sm text-ink antialiased">
+  <header class="sticky top-0 z-10 border-b border-line bg-surface/90 backdrop-blur">
+    <div class="mx-auto flex h-14 max-w-page items-center gap-3 px-4 sm:px-6">
+      <a href="/" class="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
+        <span class="grid h-7 w-7 place-items-center rounded-md bg-ink font-mono text-[11px] font-bold text-surface">fg</span>
+        <span class="hidden sm:inline">{{.AppTitle}}</span>
+      </a>
+      {{if .Crumbs}}
+      <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-2 text-ink-muted">
+        {{range .Crumbs}}
+          <span class="text-line-strong">/</span>
+          {{if .Href}}
+            <a href="{{.Href}}" class="truncate hover:text-ink">{{.Label}}</a>
+          {{else}}
+            <span class="truncate font-medium text-ink" aria-current="page">{{.Label}}</span>
+          {{end}}
+        {{end}}
+      </nav>
+      {{end}}
+      <div class="ml-auto hidden items-center gap-2 text-xs text-ink-faint md:flex">
+        <span class="label">env</span>
+        <span class="mono">{{.EnvDir}}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-page px-4 py-8 sm:px-6">
+    {{template "content" .}}
+  </main>
+
+  <footer class="mx-auto max-w-page px-4 pb-10 text-xs text-ink-faint sm:px-6">
+    {{.AppTitle}} · flow run inspector
+  </footer>
+</body>
+</html>{{end}}

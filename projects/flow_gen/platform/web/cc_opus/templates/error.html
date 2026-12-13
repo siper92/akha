@@ -1,0 +1,9 @@
+{{/* ErrorPage */}}
+{{define "content"}}
+<div class="mx-auto max-w-md py-16 text-center">
+  <div class="font-mono text-5xl font-semibold text-line-strong">{{.Code}}</div>
+  <h1 class="mt-4 text-xl font-semibold">{{.Title}}</h1>
+  <p class="mono mt-2 break-all text-ink-muted">{{.Message}}</p>
+  <a href="/" class="chip mt-6">← Back to runs</a>
+</div>
+{{end}}

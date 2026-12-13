@@ -1,0 +1,51 @@
+{{/* StoriesPage */}}
+{{define "content"}}
+{{template "stephead" .}}
+
+<div class="mt-6 space-y-6">
+  {{range .Stories}}
+  <section class="card overflow-hidden">
+    <header class="flex flex-wrap items-center gap-4 border-b border-line px-4 py-3">
+      <span class="grid h-8 w-8 place-items-center rounded-md bg-surface-sunken font-mono text-xs font-semibold">{{.Code}}</span>
+      <div class="min-w-0 flex-1">
+        <h2 class="font-semibold">{{.Title}}</h2>
+        <p class="truncate text-ink-muted">{{.Summary}}</p>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-ink-muted">
+        <span class="tabular-nums">{{usd .Usage.CostUSD}}</span>
+        <span class="tabular-nums">{{compact .Usage.TotalTokens}} tok</span>
+        <span class="flex items-center gap-2">
+          <span class="h-1.5 w-20 overflow-hidden rounded-full bg-surface-sunken"><span class="block h-full rounded-full {{.Status.Dot}}" style="width: {{.Progress}}%"></span></span>
+          <span class="tabular-nums">{{.Done}}/{{len .Tasks}}</span>
+        </span>
+        {{template "status" .Status}}
+      </div>
+    </header>
+    <ol class="divide-y divide-line">
+      {{range .Tasks}}
+      <li class="flex flex-wrap items-start gap-4 px-4 py-3">
+        <span class="mono w-14 shrink-0 pt-0.5 text-ink-faint">{{.Code}}</span>
+        <div class="min-w-0 flex-1">
+          <div class="font-medium">{{.Title}}</div>
+          {{with .Summary}}<div class="text-ink-muted">{{.}}</div>{{end}}
+          {{if .Criteria}}
+          <ul class="mt-2 space-y-0.5 text-xs text-ink-muted">
+            {{range .Criteria}}<li class="flex gap-2"><span class="text-ink-faint">—</span>{{.}}</li>{{end}}
+          </ul>
+          {{end}}
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          {{with .Input.Href}}<a class="link" href="{{.}}">input</a>{{end}}
+          {{with .Output.Href}}<a class="link" href="{{.}}">output</a>{{end}}
+          <span class="tabular-nums text-ink-muted">{{dur .Usage.Duration}}</span>
+          {{template "status" .Status}}
+        </div>
+      </li>
+      {{end}}
+    </ol>
+  </section>
+  {{else}}
+    {{template "empty" "No stories yet."}}
+  {{end}}
+</div>
+{{end}}
