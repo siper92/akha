@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d">
+<title id="t">Unity of Directions in a Digital World</title>
+<desc id="d">by me Hermes Todorista the author: unity of individuality and the nature of the world, I like aliens and how contact was made</desc>
+<metadata>
+  <description>Unity of Directions in a Digital World and how todorosta accomplished that</description>
+</metadata>
+<!-- Palette: bg #021627 · surface #052a49 · surface-2 #04345c · line #0f4a75 · ink #eaf2f8 · muted #9fbdd3 · heading #bad3e4 · primary #1e77bd · primary-text #5aa6e0 · accent #3fb5a3 · h1 #bad3e4→#7fd1a8→#5aa6e0 -->
+<defs>
+  <radialGradient id="glow1" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="rgba(30,119,189,0.22)"/><stop offset="1" stop-color="transparent" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glow2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#10564f" stop-opacity="0.35"/><stop offset="1" stop-color="#10564f" stop-opacity="0"/></radialGradient>
+  <radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#eaf2f8"/><stop offset="0.35" stop-color="#7fd1a8"/><stop offset="1" stop-color="#3fb5a3" stop-opacity="0"/></radialGradient>
+  <linearGradient id="h1" x1="0" x2="1"><stop offset="0" stop-color="#bad3e4"/><stop offset="0.5" stop-color="#7fd1a8"/><stop offset="1" stop-color="#5aa6e0"/></linearGradient>
+  <linearGradient id="flow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1e77bd" stop-opacity="0.15"/><stop offset="1" stop-color="#3fb5a3" stop-opacity="0.7"/></linearGradient>
+  <linearGradient id="archfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04345c" stop-opacity="0.9"/><stop offset="1" stop-color="#052a49" stop-opacity="0.2"/></linearGradient>
+  <marker id="toOne" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L9,5 L0,9 Z" fill="#3fb5a3"/></marker>
+  <marker id="chaos" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#9fbdd3" stroke-width="1.6"/></marker>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect width="1200" height="600" fill="#021627"/>
+<rect width="1200" height="600" fill="url(#glow1)"/>
+<ellipse cx="600" cy="400" rx="420" ry="240" fill="url(#glow2)"/>
+
+<path d="M130.0,500 C130.0,13.3 1070.0,13.3 1070.0,500" fill="none" stroke="#0f4a75" stroke-width="1.4" stroke-dasharray="2 7" stroke-linecap="round"/>
+<path d="M250.0,500 C250.0,120.0 950.0,120.0 950.0,500" fill="none" stroke="#0f4a75" stroke-width="1.4" stroke-dasharray="2 7" stroke-linecap="round"/>
+<path d="M365.0,500 C365.0,226.7 835.0,226.7 835.0,500" fill="none" stroke="#0f4a75" stroke-width="1.4" stroke-dasharray="2 7" stroke-linecap="round"/>
+<path d="M475.0,500 C475.0,326.7 725.0,326.7 725.0,500 Z" fill="url(#archfill)"/>
+<path d="M475.0,500 C475.0,326.7 725.0,326.7 725.0,500" fill="none" stroke="#5aa6e0" stroke-width="2.2" stroke-dasharray="none" stroke-linecap="round"/>
+<g stroke="#3fb5a3" stroke-width="1.1" stroke-opacity="0.55" stroke-linecap="round" marker-end="url(#toOne)">
+<line x1="134.2" y1="437.2" x2="264.5" y2="418.7"/>
+<line x1="170.7" y1="415.5" x2="238.5" y2="421.8"/>
+<line x1="201.6" y1="340.9" x2="243.9" y2="413.4"/>
+<line x1="193.5" y1="327.9" x2="307.4" y2="351.3"/>
+<line x1="196.8" y1="289.4" x2="283.5" y2="325.5"/>
+<line x1="258.3" y1="271.9" x2="287.9" y2="320.3"/>
+<line x1="282.8" y1="244.2" x2="363.3" y2="265.3"/>
+<line x1="347.1" y1="182.8" x2="370.7" y2="257.6"/>
+<line x1="363.5" y1="168.4" x2="416.8" y2="232.1"/>
+<line x1="351.2" y1="170.6" x2="479.2" y2="239.0"/>
+<line x1="433.3" y1="162.8" x2="482.7" y2="235.1"/>
+<line x1="478.1" y1="115.7" x2="485.0" y2="198.0"/>
+<line x1="506.2" y1="111.4" x2="590.0" y2="208.3"/>
+<line x1="533.2" y1="121.3" x2="591.1" y2="207.5"/>
+<line x1="566.5" y1="144.4" x2="636.9" y2="196.2"/>
+<line x1="621.0" y1="159.2" x2="655.9" y2="205.2"/>
+<line x1="680.8" y1="179.7" x2="667.7" y2="204.2"/>
+<line x1="693.4" y1="162.5" x2="677.9" y2="214.8"/>
+<line x1="746.5" y1="144.8" x2="739.7" y2="227.2"/>
+<line x1="822.5" y1="167.6" x2="747.2" y2="231.1"/>
+<line x1="862.1" y1="196.9" x2="810.1" y2="236.6"/>
+<line x1="879.1" y1="213.2" x2="805.1" y2="262.8"/>
+<line x1="912.3" y1="233.2" x2="806.5" y2="265.7"/>
+<line x1="961.0" y1="246.5" x2="881.7" y2="318.2"/>
+<line x1="975.3" y1="302.7" x2="884.2" y2="323.1"/>
+<line x1="1022.5" y1="337.1" x2="905.5" y2="367.0"/>
+<line x1="1022.9" y1="337.3" x2="921.9" y2="387.5"/>
+<line x1="1040.6" y1="348.7" x2="922.4" y2="388.8"/>
+<line x1="1057.9" y1="395.9" x2="950.8" y2="451.1"/>
+<line x1="282.0" y1="419.7" x2="353.8" y2="446.7"/>
+<line x1="256.5" y1="422.8" x2="375.2" y2="421.1"/>
+<line x1="323.2" y1="358.4" x2="378.6" y2="412.5"/>
+<line x1="300.3" y1="331.9" x2="406.5" y2="366.5"/>
+<line x1="376.8" y1="274.5" x2="413.1" y2="359.2"/>
+<line x1="427.0" y1="246.7" x2="460.5" y2="311.4"/>
+<line x1="486.9" y1="250.9" x2="469.4" y2="310.5"/>
+<line x1="487.3" y1="215.9" x2="505.3" y2="304.7"/>
+<line x1="592.6" y1="221.9" x2="515.7" y2="307.6"/>
+<line x1="643.7" y1="209.4" x2="617.5" y2="292.7"/>
+<line x1="664.4" y1="220.7" x2="683.8" y2="289.3"/>
+<line x1="675.9" y1="232.3" x2="685.2" y2="289.0"/>
+<line x1="735.6" y1="244.4" x2="703.4" y2="307.7"/>
+<line x1="795.7" y1="247.4" x2="707.7" y2="311.4"/>
+<line x1="793.7" y1="275.5" x2="774.7" y2="333.0"/>
+<line x1="866.6" y1="326.8" x2="782.7" y2="342.2"/>
+<line x1="888.3" y1="372.3" x2="816.3" y2="399.8"/>
+<line x1="905.1" y1="393.1" x2="817.0" y2="402.8"/>
+<line x1="934.6" y1="453.5" x2="838.4" y2="412.7"/>
+<line x1="372.5" y1="453.6" x2="469.9" y2="487.7"/>
+<line x1="393.6" y1="425.7" x2="471.7" y2="484.2"/>
+<line x1="425.0" y1="373.9" x2="493.2" y2="409.6"/>
+<line x1="469.1" y1="329.4" x2="499.8" y2="403.6"/>
+<line x1="511.9" y1="323.3" x2="542.7" y2="372.6"/>
+<line x1="608.9" y1="310.4" x2="557.8" y2="373.5"/>
+<line x1="680.2" y1="305.0" x2="560.7" y2="376.9"/>
+<line x1="696.1" y1="326.2" x2="682.9" y2="382.8"/>
+<line x1="763.9" y1="348.3" x2="691.3" y2="389.1"/>
+<line x1="799.8" y1="410.1" x2="737.2" y2="482.2"/>
+<line x1="821.3" y1="413.2" x2="738.6" y2="483.6"/>
+<line x1="490.1" y1="487.9" x2="584.0" y2="440.2"/>
+<line x1="513.6" y1="417.1" x2="582.3" y2="428.9"/>
+<line x1="556.1" y1="389.8" x2="587.0" y2="419.5"/>
+<line x1="671.7" y1="399.2" x2="616.4" y2="424.5"/>
+<line x1="720.5" y1="488.2" x2="616.3" y2="439.6"/>
+</g>
+<g stroke="#9fbdd3" stroke-width="1" stroke-opacity="0.6" stroke-linecap="round" marker-end="url(#chaos)">
+<line x1="156.3" y1="414.7" x2="118.9" y2="414.0"/>
+<line x1="190.6" y1="333.4" x2="158.5" y2="324.8"/>
+<line x1="191.9" y1="278.9" x2="195.2" y2="245.2"/>
+<line x1="246.9" y1="266.1" x2="223.2" y2="264.5"/>
+<line x1="272.1" y1="249.3" x2="262.8" y2="262.3"/>
+<line x1="337.2" y1="178.5" x2="319.0" y2="182.0"/>
+<line x1="364.4" y1="157.0" x2="387.1" y2="126.1"/>
+<line x1="337.6" y1="168.3" x2="316.8" y2="169.7"/>
+<line x1="424.4" y1="151.5" x2="412.3" y2="137.6"/>
+<line x1="469.7" y1="107.4" x2="430.1" y2="96.8"/>
+<line x1="522.0" y1="113.5" x2="483.1" y2="100.2"/>
+<line x1="556.2" y1="134.4" x2="547.1" y2="123.8"/>
+<line x1="617.0" y1="146.1" x2="615.9" y2="118.0"/>
+<line x1="686.4" y1="166.5" x2="691.0" y2="153.1"/>
+<line x1="687.3" y1="154.4" x2="662.9" y2="147.9"/>
+<line x1="738.8" y1="137.6" x2="716.5" y2="134.8"/>
+<line x1="834.3" y1="159.5" x2="859.2" y2="145.0"/>
+<line x1="892.3" y1="211.3" x2="930.1" y2="219.0"/>
+<line x1="920.8" y1="223.6" x2="933.6" y2="184.0"/>
+<line x1="973.1" y1="245.7" x2="1002.4" y2="258.7"/>
+<line x1="985.7" y1="308.3" x2="1006.4" y2="341.3"/>
+<line x1="1034.7" y1="340.9" x2="1062.5" y2="365.0"/>
+<line x1="1036.6" y1="333.5" x2="1064.5" y2="329.9"/>
+<line x1="249.7" y1="413.9" x2="250.6" y2="380.8"/>
+<line x1="293.5" y1="338.7" x2="293.1" y2="356.4"/>
+<line x1="368.8" y1="275.4" x2="347.1" y2="305.9"/>
+<line x1="421.7" y1="231.7" x2="414.5" y2="201.0"/>
+<line x1="480.2" y1="216.0" x2="457.3" y2="244.2"/>
+<line x1="648.7" y1="194.3" x2="659.5" y2="163.6"/>
+<line x1="671.0" y1="210.9" x2="690.8" y2="203.8"/>
+<line x1="669.8" y1="217.9" x2="650.6" y2="189.3"/>
+<line x1="747.8" y1="238.2" x2="789.1" y2="238.7"/>
+<line x1="804.4" y1="234.8" x2="813.8" y2="209.1"/>
+<line x1="943.1" y1="447.4" x2="948.0" y2="426.9"/>
+<line x1="377.7" y1="417.7" x2="364.1" y2="413.2"/>
+<line x1="409.6" y1="375.8" x2="382.5" y2="394.3"/>
+<line x1="615.7" y1="294.3" x2="620.4" y2="267.7"/>
+<line x1="705.5" y1="325.0" x2="720.3" y2="337.8"/>
+<line x1="837.0" y1="405.4" x2="872.6" y2="395.5"/>
+</g>
+<g fill="#021627" stroke="#9fbdd3" stroke-width="1.6" opacity="0.75">
+<circle cx="128.0" cy="438.1" r="4.2"/>
+<circle cx="164.5" cy="414.9" r="4.2"/>
+<circle cx="198.5" cy="335.5" r="4.2"/>
+<circle cx="187.5" cy="326.6" r="4.2"/>
+<circle cx="191.0" cy="287.0" r="4.2"/>
+<circle cx="255.1" cy="266.6" r="4.2"/>
+<circle cx="276.8" cy="242.6" r="4.2"/>
+<circle cx="345.3" cy="176.9" r="4.2"/>
+<circle cx="359.5" cy="163.6" r="4.2"/>
+<circle cx="345.7" cy="167.7" r="4.2"/>
+<circle cx="429.8" cy="157.6" r="4.2"/>
+<circle cx="477.6" cy="109.5" r="4.2"/>
+<circle cx="502.1" cy="106.7" r="4.2"/>
+<circle cx="529.7" cy="116.2" r="4.2"/>
+<circle cx="561.5" cy="140.7" r="4.2"/>
+<circle cx="617.3" cy="154.3" r="4.2"/>
+<circle cx="683.7" cy="174.2" r="4.2"/>
+<circle cx="695.2" cy="156.5" r="4.2"/>
+<circle cx="747.0" cy="138.6" r="4.2"/>
+<circle cx="827.2" cy="163.6" r="4.2"/>
+<circle cx="867.0" cy="193.1" r="4.2"/>
+<circle cx="884.3" cy="209.7" r="4.2"/>
+<circle cx="918.2" cy="231.4" r="4.2"/>
+<circle cx="965.6" cy="242.4" r="4.2"/>
+<circle cx="981.4" cy="301.3" r="4.2"/>
+<circle cx="1028.5" cy="335.6" r="4.2"/>
+<circle cx="1028.5" cy="334.6" r="4.2"/>
+<circle cx="1046.5" cy="346.7" r="4.2"/>
+<circle cx="1063.4" cy="393.1" r="4.2"/>
+</g>
+<g fill="#021627" stroke="#5aa6e0" stroke-width="1.6" opacity="0.85">
+<circle cx="275.4" cy="417.2" r="5.0"/>
+<circle cx="249.5" cy="422.9" r="5.0"/>
+<circle cx="318.2" cy="353.6" r="5.0"/>
+<circle cx="293.6" cy="329.7" r="5.0"/>
+<circle cx="374.0" cy="268.1" r="5.0"/>
+<circle cx="423.8" cy="240.5" r="5.0"/>
+<circle cx="488.9" cy="244.2" r="5.0"/>
+<circle cx="485.9" cy="209.0" r="5.0"/>
+<circle cx="597.2" cy="216.7" r="5.0"/>
+<circle cx="645.8" cy="202.8" r="5.0"/>
+<circle cx="662.5" cy="214.0" r="5.0"/>
+<circle cx="674.8" cy="225.4" r="5.0"/>
+<circle cx="738.8" cy="238.2" r="5.0"/>
+<circle cx="801.4" cy="243.3" r="5.0"/>
+<circle cx="795.9" cy="268.9" r="5.0"/>
+<circle cx="873.5" cy="325.6" r="5.0"/>
+<circle cx="894.8" cy="369.8" r="5.0"/>
+<circle cx="912.0" cy="392.3" r="5.0"/>
+<circle cx="941.1" cy="456.2" r="5.0"/>
+</g>
+<g fill="#021627" stroke="#3fb5a3" stroke-width="1.6" opacity="0.9">
+<circle cx="365.0" cy="451.0" r="6.0"/>
+<circle cx="387.2" cy="420.9" r="6.0"/>
+<circle cx="417.9" cy="370.2" r="6.0"/>
+<circle cx="466.0" cy="322.0" r="6.0"/>
+<circle cx="507.7" cy="316.5" r="6.0"/>
+<circle cx="614.0" cy="304.2" r="6.0"/>
+<circle cx="687.1" cy="300.9" r="6.0"/>
+<circle cx="698.0" cy="318.4" r="6.0"/>
+<circle cx="770.9" cy="344.4" r="6.0"/>
+<circle cx="805.1" cy="404.1" r="6.0"/>
+<circle cx="827.4" cy="408.0" r="6.0"/>
+</g>
+<g fill="#021627" stroke="#7fd1a8" stroke-width="1.6" opacity="1.0">
+<circle cx="482.1" cy="492.0" r="7.0"/>
+<circle cx="504.8" cy="415.6" r="7.0"/>
+<circle cx="549.6" cy="383.6" r="7.0"/>
+<circle cx="679.9" cy="395.4" r="7.0"/>
+<circle cx="728.7" cy="492.0" r="7.0"/>
+</g>
+<line x1="80" y1="500" x2="1120" y2="500" stroke="#0f4a75" stroke-width="1.2"/>
+<circle cx="600" cy="432" r="46" fill="url(#core)" opacity="0.55" filter="url(#soft)"/>
+<circle cx="600" cy="432" r="22" fill="none" stroke="#3fb5a3" stroke-opacity="0.45" stroke-width="1"/>
+<circle cx="600" cy="432" r="9" fill="#eaf2f8"/>
+<line x1="1070" y1="500" x2="1070" y2="514" stroke="#0f4a75"/>
+<line x1="950" y1="500" x2="950" y2="514" stroke="#0f4a75"/>
+<line x1="835" y1="500" x2="835" y2="514" stroke="#0f4a75"/>
+<line x1="725" y1="500" x2="725" y2="514" stroke="#0f4a75"/>
+<g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" letter-spacing="2" fill="#9fbdd3" text-anchor="middle">
+<text x="1070" y="534">I</text>
+<text x="130" y="534">29</text>
+<text x="950" y="534">II</text>
+<text x="250" y="534">19</text>
+<text x="835" y="534">III</text>
+<text x="365" y="534">11</text>
+<text x="725" y="534">IV</text>
+<text x="475" y="534">5</text>
+</g>
+<g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <text x="80" y="64" font-size="26" font-weight="600" letter-spacing="1" fill="url(#h1)">Unity of Directions</text>
+  <text x="80" y="90" font-size="12" letter-spacing="3" fill="#9fbdd3">THE MANY I’S ASCENDING TO ONE VISION</text>
+  <text x="1120" y="575" font-size="11" letter-spacing="2" fill="#0f4a75" text-anchor="end">LEVELS  I → IV</text>
+  <text x="80" y="575" font-size="11" letter-spacing="2" fill="#0f4a75">ENTITIES PER LEVEL</text>
+</g>
+</svg>

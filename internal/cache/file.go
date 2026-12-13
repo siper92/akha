@@ -58,10 +58,12 @@ func (c *fileCache) Put(ctx context.Context, key string, val []byte, ttl time.Du
 	if err != nil {
 		return err
 	}
+
 	tmp := c.path(key) + ".tmp"
 	if err := os.WriteFile(tmp, b, 0o600); err != nil {
 		return err
 	}
+
 	return os.Rename(tmp, c.path(key))
 }
 
@@ -98,7 +100,9 @@ func (c *fileCache) Purge(ctx context.Context) (int, error) {
 
 func (c *fileCache) path(key string) string {
 	sum := sha256.Sum256([]byte(key))
-	return filepath.Join(c.dir, hex.EncodeToString(sum[:16])+entryExt)
+	strKey := key + "_" + hex.EncodeToString(sum[:16])
+
+	return filepath.Join(c.dir, strKey+entryExt)
 }
 
 func (c *fileCache) read(p string) (Entry, bool, error) {
