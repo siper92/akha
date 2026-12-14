@@ -16,7 +16,7 @@ import (
 var _ SiteCreateStep = (*implementStep)(nil)
 
 type implementStep struct {
-	cnf stepConfig
+	cnf StepConfig
 	def *parse.MDFlowStep
 }
 

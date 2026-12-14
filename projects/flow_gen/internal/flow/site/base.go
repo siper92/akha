@@ -24,6 +24,7 @@ const (
 	ImplementStepID flow.StepID = "implement"
 
 	flowInputFile = "flow_input"
+	stepDefsDir   = "_defs/steps/site"
 )
 
 func GetClarifyDef() (*parse.MDFlowStep, error) {
@@ -43,7 +44,7 @@ func GetImplementDef() (*parse.MDFlowStep, error) {
 }
 
 func readStepDef(path string) (*parse.MDFlowStep, error) {
-	b, err := fs.ReadFile(flow_gen.Steps, "_defs/steps/site/"+path)
+	b, err := fs.ReadFile(flow_gen.Steps, stepDefsDir+"/"+path)
 	if err != nil {
 		return nil, err
 	}

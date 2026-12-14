@@ -3,10 +3,13 @@ package main
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 
 	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 	"github.com/spf13/cobra"
+
+	"github.com/siper92/akha/projects/flow_gen"
 
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	"github.com/siper92/akha/projects/flow_gen/internal/flow/site"
@@ -18,48 +21,51 @@ import (
 	"github.com/siper92/akha/projects/flow_gen/internal/service/vfs"
 )
 
-const (
-	flagDebug = "debug"
-)
+type siteFlags struct {
+	configPath string
+	flowName   string
+	step       string
+	logLevel   string
+	debug      bool
+}
 
 func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error) {
 	config, err := utils.Load(flags.configPath, flags.configOptions()...)
 	if err != nil {
 		return err
 	}
+	utils.InitDebugger(config, os.Stdout)
 
 	input, err := readInput(ctx, inputPath)
 	if err != nil {
 		return err
 	}
 
-	store, err := db.Open(ctx, config.DB)
-	if err != nil {
-		return err
-	}
-
-	defer func() {
-		if closeErr := store.Close(); err == nil {
-			err = closeErr
-		}
-	}()
-
 	// ######################################################
 	params, err := site.NewParams().
-		AddStore(store).
+		AddStore(openStore).
 		AddCacheDir(config.CacheDir).
+		AddStepDefs(flow_gen.Steps).
 		AddInput(input).
 		AddFlowName(flags.flowName).
 		OnlyStep(flow.StepID(flags.step)).
 		AddFlowGraph(site.SiteFlowGraph).
 		AddStep(
-			site.NewClarifyStep(),
-			site.NewPlanStep(),
-			site.NewTaskStep(),
-			site.NewImplementStep(),
+			site.NewClarifyStep(site.StepConfig{
+				Model: ai.GetConfigModelLevel(),
+			}),
+			site.NewPlanStep(site.StepConfig{
+				Model: ai.GetConfigModelLevel(),
+			}),
+			site.NewTaskStep(site.StepConfig{
+				Model: ai.GetConfigModelLevel(),
+			}),
+			site.NewImplementStep(site.StepConfig{
+				Model: ai.GetConfigModelLevel(),
+			}),
 		).
-		AddServices(func(ctx context.Context, run db_sdk.FlowRun) (*service.FlowService, error) {
-			return newSiteServices(ctx, config, store, run)
+		AddServices(func(ctx context.Context, rc site.RunContext, run db_sdk.FlowRun) (*service.FlowService, error) {
+			return newSiteServices(ctx, config, rc, run)
 		}).
 		Build()
 	if err != nil {
@@ -70,6 +76,12 @@ func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error)
 	if err != nil {
 		return err
 	}
+
+	defer func() {
+		if closeErr := siteFlow.Close(); err == nil {
+			err = closeErr
+		}
+	}()
 
 	utils.Info("flow: %s, step: %s", siteFlow.Name(), siteFlow.Info().CurrentStep())
 	result := siteFlow.Run(ctx)
@@ -85,14 +97,6 @@ func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error)
 	utils.Info("site: %s", filepath.Join(config.OutputDir, siteFlow.Name()))
 
 	return nil
-}
-
-type siteFlags struct {
-	configPath string
-	flowName   string
-	step       string
-	logLevel   string
-	debug      bool
 }
 
 func (f siteFlags) configOptions() []utils.Option {
@@ -124,13 +128,19 @@ func newSiteCmd() *cobra.Command {
 	cmd.Flags().StringVar(&flags.configPath, "config", "", "config file, default is .env")
 	cmd.Flags().StringVar(&flags.flowName, "flow", "", "name of a flow to continue")
 	cmd.Flags().StringVar(&flags.step, "step", "", "run only this step, later steps need --flow")
-	cmd.Flags().BoolVar(&flags.debug, flagDebug, false, "set the log level to debug and log to the console")
+	cmd.Flags().BoolVar(&flags.debug, "debug", false, "set the log level to debug and log to the console")
 
 	return cmd
 }
 
-func newSiteServices(ctx context.Context, config *utils.Config, store db.Store, run db_sdk.FlowRun) (*service.FlowService, error) {
-	cache, err := vfs.NewDisk(filepath.Join(config.CacheDir, run.Name))
+func openStore(ctx context.Context, path string) (db.Store, error) {
+	return db.Open(ctx, path)
+}
+
+// newSiteServices roots the services in the run folder:
+// the step files go to the execution folder, the metrics to the run folder.
+func newSiteServices(ctx context.Context, config *utils.Config, rc site.RunContext, run db_sdk.FlowRun) (*service.FlowService, error) {
+	cache, err := vfs.NewDisk(rc.ExecPath())
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +150,7 @@ func newSiteServices(ctx context.Context, config *utils.Config, store db.Store, 
 		return nil, err
 	}
 
-	recorder, err := metrics.NewRecorder(ctx, run.ID, store, cache)
+	recorder, err := metrics.NewRecorder(ctx, run.ID, rc.Store, rc.Files)
 	if err != nil {
 		return nil, err
 	}
@@ -149,7 +159,7 @@ func newSiteServices(ctx context.Context, config *utils.Config, store db.Store, 
 		AI:      ai.NewAnthropic(config),
 		Output:  output,
 		Cache:   cache,
-		DB:      store,
+		DB:      rc.Store,
 		Metrics: recorder,
 	}), nil
 }

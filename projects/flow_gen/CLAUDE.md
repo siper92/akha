@@ -28,5 +28,7 @@ task: unit of work ran in a step
 
 # don't`
 - use external libraries
+- add comment to code unless specified in the task
 - add `just` commands unless specified in the task
 - use bash tools or commands
+- use any commands 

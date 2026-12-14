@@ -23,7 +23,7 @@ var (
 )
 
 type storyStep struct {
-	cnf   stepConfig
+	cnf   StepConfig
 	brief string
 	story db_sdk.FlowStory
 }
@@ -115,7 +115,7 @@ func (st *storyStep) prompt(task db_sdk.FlowTask) string {
 }
 
 type implementTask struct {
-	cnf    stepConfig
+	cnf    StepConfig
 	client ai.Client
 	tools  []ai.Tool
 }

@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -21,7 +21,7 @@ var _ flow.FlowMachine[*service.FlowService] = (*BuildSiteFlow)(nil)
 
 type SiteCreateStep = flow.FlowStep[*service.FlowService, *BuildData]
 
-type ServicesFunc func(ctx context.Context, run db_sdk.FlowRun) (*service.FlowService, error)
+type ServicesFunc func(ctx context.Context, rc RunContext, run db_sdk.FlowRun) (*service.FlowService, error)
 
 const (
 	runNamePrefix = "site_gen_"
@@ -35,8 +35,9 @@ var (
 )
 
 type Params struct {
-	Store     db.Store
+	OpenStore StoreFunc
 	CacheDir  string
+	StepDefs  fs.FS
 	Input     string
 	FlowName  string
 	Step      flow.StepID
@@ -49,8 +50,13 @@ func NewParams() *Params {
 	return &Params{}
 }
 
-func (p *Params) AddStore(store db.Store) *Params {
-	p.Store = store
+func (p *Params) AddStore(open StoreFunc) *Params {
+	p.OpenStore = open
+	return p
+}
+
+func (p *Params) AddStepDefs(defs fs.FS) *Params {
+	p.StepDefs = defs
 	return p
 }
 
@@ -91,8 +97,12 @@ func (p *Params) OnlyStep(id flow.StepID) *Params {
 
 func (p *Params) Build() (Params, error) {
 	switch {
-	case p.Store == nil:
+	case p.OpenStore == nil:
 		return Params{}, fmt.Errorf("%w: store", ErrInvalidParams)
+	case p.CacheDir == "":
+		return Params{}, fmt.Errorf("%w: cache dir", ErrInvalidParams)
+	case p.StepDefs == nil:
+		return Params{}, fmt.Errorf("%w: step definitions", ErrInvalidParams)
 	case p.Services == nil:
 		return Params{}, fmt.Errorf("%w: services", ErrInvalidParams)
 	case len(p.Steps) == 0:
@@ -107,6 +117,7 @@ func (p *Params) Build() (Params, error) {
 type BuildSiteFlow struct {
 	machine *flow.BasicFlow[*service.FlowService, *BuildData]
 	sp      *service.FlowService
+	rc      RunContext
 	run     db_sdk.FlowRun
 }
 
@@ -116,6 +127,11 @@ func NewSiteBuildFlow(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 	}
 
 	if p.FlowName != "" {
+		if !runExists(p.CacheDir, p.FlowName) {
+			utils.Warn("flow %s was not found, a new flow is started", p.FlowName)
+			return start(ctx, p)
+		}
+
 		b, err := resume(ctx, p)
 		switch {
 		case err == nil:
@@ -135,6 +151,10 @@ func NewSiteBuildFlow(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 func (b *BuildSiteFlow) Name() string { return b.run.Name }
 
 func (b *BuildSiteFlow) Info() flow.RunInfo { return b.machine.Info() }
+
+func (b *BuildSiteFlow) RunContext() RunContext { return b.rc }
+
+func (b *BuildSiteFlow) Close() error { return b.rc.Store.Close() }
 
 func (b *BuildSiteFlow) Run(ctx context.Context) flow.FlowResult {
 	started := time.Now()
@@ -156,7 +176,7 @@ func (b *BuildSiteFlow) Run(ctx context.Context) flow.FlowResult {
 	return result
 }
 
-func start(ctx context.Context, p Params) (*BuildSiteFlow, error) {
+func start(ctx context.Context, p Params) (_ *BuildSiteFlow, err error) {
 	if strings.TrimSpace(p.Input) == "" {
 		return nil, ErrEmptyInput
 	}
@@ -166,36 +186,48 @@ func start(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 		return nil, err
 	}
 
-	run, err := p.Store.CreateRun(ctx, runNamePrefix+time.Now().Format(runNameFormat))
+	rc, err := openRunContext(ctx, p, runNamePrefix+time.Now().Format(runNameFormat))
+	if err != nil {
+		return nil, err
+	}
+	defer rc.close(&err)
+
+	run, err := rc.Store.CreateRun(ctx, rc.Name)
 	if err != nil {
 		return nil, err
 	}
 
-	sp, err := p.Services(ctx, run)
+	if err := rc.setup(ctx, p.Input); err != nil {
+		return nil, err
+	}
+
+	sp, err := p.Services(ctx, rc, run)
 	if err != nil {
 		return nil, err
 	}
+	utils.Debug("flow %s: new run %d in %s", run.Name, run.ID, rc.ExecPath())
 
-	if err := sp.Cache().WriteFile(ctx, flowInputFile, p.Input); err != nil {
-		return nil, err
-	}
-	utils.Debug("flow %s: new run %d", run.Name, run.ID)
-
-	return newFlow(p, run, sp, NewBuildData(run.ID, p.Input), startStep), nil
+	return newFlow(p, rc, run, sp, NewBuildData(run.ID, p.Input), startStep), nil
 }
 
-func resume(ctx context.Context, p Params) (*BuildSiteFlow, error) {
-	run, err := p.Store.Run(ctx, p.FlowName)
+func resume(ctx context.Context, p Params) (_ *BuildSiteFlow, err error) {
+	rc, err := openRunContext(ctx, p, p.FlowName)
+	if err != nil {
+		return nil, err
+	}
+	defer rc.close(&err)
+
+	run, err := rc.Store.Run(ctx, p.FlowName)
 	if err != nil {
 		return nil, err
 	}
 
-	sp, err := p.Services(ctx, run)
+	sp, err := p.Services(ctx, rc, run)
 	if err != nil {
 		return nil, err
 	}
 
-	data, next, err := restore(ctx, sp, run)
+	data, next, err := restore(ctx, sp, rc, run)
 	if err != nil {
 		return nil, err
 	}
@@ -205,15 +237,15 @@ func resume(ctx context.Context, p Params) (*BuildSiteFlow, error) {
 		return nil, err
 	}
 
-	if err := p.Store.ReopenRun(ctx, run.ID); err != nil {
+	if err := rc.Store.ReopenRun(ctx, run.ID); err != nil {
 		return nil, err
 	}
-	utils.Debug("flow %s: run %d is continued from step %s", run.Name, run.ID, startStep)
+	utils.Debug("flow %s: run %d is continued from step %s in %s", run.Name, run.ID, startStep, rc.ExecPath())
 
-	return newFlow(p, run, sp, data, startStep), nil
+	return newFlow(p, rc, run, sp, data, startStep), nil
 }
 
-func newFlow(p Params, run db_sdk.FlowRun, sp *service.FlowService, data *BuildData, startStep flow.StepID) *BuildSiteFlow {
+func newFlow(p Params, rc RunContext, run db_sdk.FlowRun, sp *service.FlowService, data *BuildData, startStep flow.StepID) *BuildSiteFlow {
 	if p.Step != "" {
 		p.SiteGraph = stopAfter(p.SiteGraph, p.Step)
 	}
@@ -227,14 +259,13 @@ func newFlow(p Params, run db_sdk.FlowRun, sp *service.FlowService, data *BuildD
 		Services:  sp,
 		Data:      data,
 		Observer: &stepObserver{
-			runID:    run.ID,
-			cacheDir: filepath.Join(p.CacheDir, run.Name),
-			store:    sp.DB(),
-			metrics:  sp.Metrics(),
+			runID:   run.ID,
+			store:   sp.DB(),
+			metrics: sp.Metrics(),
 		},
 	})
 
-	return &BuildSiteFlow{machine: machine, sp: sp, run: run}
+	return &BuildSiteFlow{machine: machine, sp: sp, rc: rc, run: run}
 }
 
 func pickStep(next flow.StepID, want flow.StepID) (flow.StepID, error) {

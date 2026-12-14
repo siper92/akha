@@ -1,12 +1,3 @@
-/* Tailwind v4 entry — compiled to asset/main.css:
- *   tailwindcss -i asset/input.css -o asset/main.css --minify
- *
- * No tailwind.config.js: theme tokens live in @theme below, content
- * sources are declared with @source (paths are relative to this file).
- *
- * Status/kind classes are returned from Go (Status.Badge, Status.Dot,
- * FileKind.Chip, MetricBar.Tone) so the Go files are part of the scan.
- */
 @import "tailwindcss" source(none);
 
 @source "../templates";

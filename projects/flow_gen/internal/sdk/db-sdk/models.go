@@ -19,15 +19,13 @@ type FlowRun struct {
 }
 
 type FlowStep struct {
-	ID             int64        `json:"id"`
-	FlowRunID      int64        `json:"flow_run_id"`
-	StepID         string       `json:"step_id"`
-	InputFilePath  string       `json:"input_file_path"`
-	OutputFilePath string       `json:"output_file_path"`
-	Status         string       `json:"status"`
-	Error          string       `json:"error"`
-	StartTime      time.Time    `json:"start_time"`
-	EndTime        sql.NullTime `json:"end_time"`
+	ID        int64        `json:"id"`
+	FlowRunID int64        `json:"flow_run_id"`
+	StepID    string       `json:"step_id"`
+	Status    string       `json:"status"`
+	Error     string       `json:"error"`
+	StartTime time.Time    `json:"start_time"`
+	EndTime   sql.NullTime `json:"end_time"`
 }
 
 type FlowStory struct {

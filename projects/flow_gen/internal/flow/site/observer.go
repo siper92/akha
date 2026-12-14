@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"path/filepath"
 
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/db"
@@ -17,20 +16,13 @@ var (
 )
 
 type stepObserver struct {
-	runID    int64
-	cacheDir string
-	store    db.Store
-	metrics  metrics.Service
+	runID   int64
+	store   db.Store
+	metrics metrics.Service
 }
 
 func (o *stepObserver) StepStarted(ctx context.Context, id flow.StepID) error {
-	return o.store.StartStep(
-		ctx,
-		o.runID,
-		string(id),
-		filepath.Join(o.cacheDir, inputFile(id)),
-		filepath.Join(o.cacheDir, outputFile(id)),
-	)
+	return o.store.StartStep(ctx, o.runID, string(id))
 }
 
 func (o *stepObserver) StepFinished(ctx context.Context, record flow.StepRecord) error {

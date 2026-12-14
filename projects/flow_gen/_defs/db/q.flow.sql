@@ -17,12 +17,10 @@ SET status = ?, error = ?, end_time = CURRENT_TIMESTAMP
 WHERE id = ?;
 
 -- name: StartFlowStep :exec
-INSERT INTO flow_step (flow_run_id, step_id, input_file_path, output_file_path)
-VALUES (?, ?, ?, ?)
+INSERT INTO flow_step (flow_run_id, step_id)
+VALUES (?, ?)
 ON CONFLICT (flow_run_id, step_id) DO UPDATE
-SET input_file_path = excluded.input_file_path,
-    output_file_path = excluded.output_file_path,
-    status = 'running',
+SET status = 'running',
     error = '',
     start_time = CURRENT_TIMESTAMP,
     end_time = NULL;

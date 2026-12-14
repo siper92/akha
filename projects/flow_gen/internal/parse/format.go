@@ -58,6 +58,7 @@ func fencedFormat(text string) (Format, bool) {
 		kind string
 		body []string
 	)
+
 	for _, line := range strings.Split(text, "\n") {
 		wasOpen := f.open()
 		f.next(line)
@@ -71,9 +72,11 @@ func fencedFormat(text string) (Format, bool) {
 			body = append(body, line)
 		}
 	}
+
 	if f.open() {
 		return Format{Kind: kind, Body: strings.Join(trimBlank(body), "\n")}, true
 	}
+
 	return Format{}, false
 }
 
@@ -82,6 +85,7 @@ func fenceKind(line string) string {
 	if len(info) == 0 {
 		return DEFAULT_FORMAT_KIND
 	}
+
 	return info[0]
 }
 

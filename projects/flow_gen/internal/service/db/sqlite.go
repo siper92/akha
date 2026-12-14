@@ -68,12 +68,10 @@ func (s *SQLite) FinishRun(ctx context.Context, runID int64, cause error) error 
 	}))
 }
 
-func (s *SQLite) StartStep(ctx context.Context, runID int64, stepID, inputPath, outputPath string) error {
+func (s *SQLite) StartStep(ctx context.Context, runID int64, stepID string) error {
 	return wrap("start step", s.q.StartFlowStep(ctx, db_sdk.StartFlowStepParams{
-		FlowRunID:      runID,
-		StepID:         stepID,
-		InputFilePath:  inputPath,
-		OutputFilePath: outputPath,
+		FlowRunID: runID,
+		StepID:    stepID,
 	}))
 }
 

@@ -5,7 +5,6 @@ import (
 
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	"github.com/siper92/akha/projects/flow_gen/internal/service"
-	"github.com/siper92/akha/projects/flow_gen/internal/service/ai"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/db"
 )
 
@@ -17,7 +16,7 @@ const (
 		"The only way to create or change files is with the provided tools."
 )
 
-func NewClarifyStep() SiteCreateStep {
+func NewClarifyStep(config ...StepConfig) SiteCreateStep {
 	def, err := GetClarifyDef()
 	if err != nil {
 		panic("failed to get clarify definition: " + err.Error())
@@ -29,15 +28,31 @@ func NewClarifyStep() SiteCreateStep {
 	}
 
 	return &askStep{
-		id: ClarifyStepID,
-		cnf: stepConfig{
-			Model:        ai.GetConfigModelLevel(),
-			SystemPrompt: askSystemPrompt,
-			Format:       format,
-		},
+		id:     ClarifyStepID,
+		cnf:    withDefaults(config, askSystemPrompt, format),
 		def:    def,
 		input:  InputKey,
 		output: ClarifyKey,
+	}
+}
+
+func NewPlanStep(config ...StepConfig) SiteCreateStep {
+	def, err := GetPlanDef()
+	if err != nil {
+		panic("failed to get plan definition: " + err.Error())
+	}
+
+	format, err := flow.ExtractSchemaFromDefinition(def, nil)
+	if err != nil {
+		panic("failed to get plan schema: " + err.Error())
+	}
+
+	return &askStep{
+		id:     PlanStepID,
+		cnf:    withDefaults(config, askSystemPrompt, format),
+		def:    def,
+		input:  ClarifyKey,
+		output: PlanKey,
 	}
 }
 
@@ -60,31 +75,7 @@ func DefaultTaskSchema() map[string]any {
 	}, "stories")
 }
 
-func NewPlanStep() SiteCreateStep {
-	def, err := GetPlanDef()
-	if err != nil {
-		panic("failed to get plan definition: " + err.Error())
-	}
-
-	format, err := flow.ExtractSchemaFromDefinition(def, nil)
-	if err != nil {
-		panic("failed to get plan schema: " + err.Error())
-	}
-
-	return &askStep{
-		id: PlanStepID,
-		cnf: stepConfig{
-			Model:        ai.GetConfigModelLevel(),
-			SystemPrompt: askSystemPrompt,
-			Format:       format,
-		},
-		def:    def,
-		input:  ClarifyKey,
-		output: PlanKey,
-	}
-}
-
-func NewTaskStep() SiteCreateStep {
+func NewTaskStep(config ...StepConfig) SiteCreateStep {
 	def, err := GetTaskDef()
 	if err != nil {
 		panic("failed to get task definition: " + err.Error())
@@ -96,12 +87,8 @@ func NewTaskStep() SiteCreateStep {
 	}
 
 	return &askStep{
-		id: TasksStepID,
-		cnf: stepConfig{
-			Model:        ai.GetConfigModelLevel(),
-			SystemPrompt: askSystemPrompt,
-			Format:       format,
-		},
+		id:     TasksStepID,
+		cnf:    withDefaults(config, askSystemPrompt, format),
 		def:    def,
 		input:  PlanKey,
 		output: TasksRawKey,
@@ -140,17 +127,14 @@ func toStories(plan flow.TaskPlan) []db.Story {
 	return stories
 }
 
-func NewImplementStep() SiteCreateStep {
+func NewImplementStep(config ...StepConfig) SiteCreateStep {
 	def, err := GetImplementDef()
 	if err != nil {
 		panic("failed to get implement definition: " + err.Error())
 	}
 
 	return &implementStep{
-		cnf: stepConfig{
-			Model:        ai.GetConfigModelLevel(),
-			SystemPrompt: implementSystemPrompt,
-		},
+		cnf: withDefaults(config, implementSystemPrompt, nil),
 		def: def,
 	}
 }
