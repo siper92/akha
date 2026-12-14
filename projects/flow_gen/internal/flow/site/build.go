@@ -207,7 +207,14 @@ func start(ctx context.Context, p Params) (_ *BuildSiteFlow, err error) {
 	}
 	utils.Debug("flow %s: new run %d in %s", run.Name, run.ID, rc.ExecPath())
 
-	return newFlow(p, rc, run, sp, NewBuildData(run.ID, p.Input), startStep), nil
+	return newFlow(
+		p,
+		rc,
+		run,
+		sp,
+		NewBuildData(run.ID, p.Input),
+		startStep,
+	), nil
 }
 
 func resume(ctx context.Context, p Params) (_ *BuildSiteFlow, err error) {

@@ -16,7 +16,7 @@ const (
 		"The only way to create or change files is with the provided tools."
 )
 
-func NewClarifyStep(config ...StepConfig) SiteCreateStep {
+func NewClarifyStep(config StepConfig) SiteCreateStep {
 	def, err := GetClarifyDef()
 	if err != nil {
 		panic("failed to get clarify definition: " + err.Error())
@@ -36,7 +36,7 @@ func NewClarifyStep(config ...StepConfig) SiteCreateStep {
 	}
 }
 
-func NewPlanStep(config ...StepConfig) SiteCreateStep {
+func NewPlanStep(config StepConfig) SiteCreateStep {
 	def, err := GetPlanDef()
 	if err != nil {
 		panic("failed to get plan definition: " + err.Error())
@@ -75,7 +75,7 @@ func DefaultTaskSchema() map[string]any {
 	}, "stories")
 }
 
-func NewTaskStep(config ...StepConfig) SiteCreateStep {
+func NewTaskStep(config StepConfig) SiteCreateStep {
 	def, err := GetTaskDef()
 	if err != nil {
 		panic("failed to get task definition: " + err.Error())
@@ -127,7 +127,7 @@ func toStories(plan flow.TaskPlan) []db.Story {
 	return stories
 }
 
-func NewImplementStep(config ...StepConfig) SiteCreateStep {
+func NewImplementStep(config StepConfig) SiteCreateStep {
 	def, err := GetImplementDef()
 	if err != nil {
 		panic("failed to get implement definition: " + err.Error())

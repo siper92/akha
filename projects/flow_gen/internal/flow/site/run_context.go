@@ -86,7 +86,7 @@ func (rc RunContext) setup(ctx context.Context, input string) error {
 }
 
 func (rc RunContext) copyPrompts(ctx context.Context) error {
-	defs, err := fs.Sub(rc.StepDefs, stepDefsDir)
+	defs, err := fs.Sub(rc.StepDefs, "steps")
 	if err != nil {
 		return err
 	}

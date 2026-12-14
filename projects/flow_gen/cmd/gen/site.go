@@ -9,8 +9,6 @@ import (
 	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 	"github.com/spf13/cobra"
 
-	"github.com/siper92/akha/projects/flow_gen"
-
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	"github.com/siper92/akha/projects/flow_gen/internal/flow/site"
 	db_sdk "github.com/siper92/akha/projects/flow_gen/internal/sdk/db-sdk"
@@ -45,7 +43,7 @@ func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error)
 	params, err := site.NewParams().
 		AddStore(openStore).
 		AddCacheDir(config.CacheDir).
-		AddStepDefs(flow_gen.Steps).
+		AddStepDefs(site.Steps).
 		AddInput(input).
 		AddFlowName(flags.flowName).
 		OnlyStep(flow.StepID(flags.step)).

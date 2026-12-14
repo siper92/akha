@@ -13,12 +13,7 @@ type StepConfig struct {
 }
 
 // withDefaults returns the first config with the empty fields set to the given defaults.
-func withDefaults(config []StepConfig, systemPrompt string, format map[string]any) StepConfig {
-	var cnf StepConfig
-	if len(config) > 0 {
-		cnf = config[0]
-	}
-
+func withDefaults(cnf StepConfig, systemPrompt string, format map[string]any) StepConfig {
 	if cnf.Model == "" {
 		cnf.Model = ai.GetConfigModelLevel()
 	}
