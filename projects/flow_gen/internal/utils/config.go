@@ -55,12 +55,10 @@ var (
 	ErrInvalid = errors.New("cfg: invalid value")
 )
 
-// Loader reads a config file into T, applies the defaults and validates the result.
 type Loader[T any] interface {
 	Load(path string, opts ...Option) (T, error)
 }
 
-// Option changes the viper instance before the config is decoded.
 type Option func(v *viper.Viper)
 
 type defaulter interface {
@@ -148,7 +146,6 @@ func withEnv(key string, env string) Option {
 	return func(v *viper.Viper) { _ = v.BindEnv(key, env) }
 }
 
-// Load reads the app config and makes it the current one, see Get.
 func Load(path string, opts ...Option) (*Config, error) {
 	opts = append([]Option{withEnv(keyAPIKey, envAPIKey)}, opts...)
 
@@ -159,14 +156,15 @@ func Load(path string, opts ...Option) (*Config, error) {
 
 	current.Store(&c)
 
-	Debug("config: log_level=%s cache=%s output=%s model=%s max_tokens=%d max_tool_rounds=%d",
+	Debug(
+		"config: log_level=%s cache=%s output=%s model=%s max_tokens=%d max_tool_rounds=%d",
 		c.DebugLevel, c.CacheDir, c.OutputDir,
-		c.Model, c.MaxTokens, c.MaxToolRounds)
+		c.Model, c.MaxTokens, c.MaxToolRounds,
+	)
 
 	return &c, nil
 }
 
-// Get returns the loaded config, or the defaults when Load was not called.
 func Get() *Config {
 	if c := current.Load(); c != nil {
 		return c
@@ -209,12 +207,15 @@ func (c *Config) validate() error {
 	if c.MaxTokens <= 0 {
 		return fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxTokens)
 	}
+
 	if c.MaxToolRounds <= 0 {
 		return fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxToolRounds)
 	}
+
 	if !slices.Contains(debugOutputs, c.DebugOutput) {
 		return fmt.Errorf("%w: %s must be one of %s", ErrInvalid, keyDebugOutput, strings.Join(debugOutputs, ", "))
 	}
+
 	if !slices.Contains(debugLevels, c.DebugLevel) {
 		return fmt.Errorf("%w: %s must be one of %s", ErrInvalid, keyDebugLevel, strings.Join(debugLevels, ", "))
 	}

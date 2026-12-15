@@ -135,8 +135,6 @@ func openStore(ctx context.Context, path string) (db.Store, error) {
 	return db.Open(ctx, path)
 }
 
-// newSiteServices roots the services in the run folder:
-// the step files go to the execution folder, the metrics to the run folder.
 func newSiteServices(ctx context.Context, config *utils.Config, rc site.RunContext, run db_sdk.FlowRun) (*service.FlowService, error) {
 	cache, err := vfs.NewDisk(rc.ExecPath())
 	if err != nil {

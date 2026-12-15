@@ -124,6 +124,7 @@ func toStories(plan flow.TaskPlan) []db.Story {
 			Tasks:      tasks,
 		})
 	}
+
 	return stories
 }
 
