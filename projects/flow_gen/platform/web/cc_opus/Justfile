@@ -1,0 +1,12 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+default:
+    @just --list
+
+[group('dev')]
+gen:
+    docker run --rm -v "{{justfile_directory()}}:/project" -w /project \
+      main_site-dev tailwindcss -i asset/input.css -o asset/main.css --minify
+
+run:
+    go run ./cmd

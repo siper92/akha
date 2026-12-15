@@ -1,11 +1,11 @@
 package site
 
 import (
+	"embed"
 	"errors"
 	"io/fs"
 	"strings"
 
-	"github.com/siper92/akha/projects/flow_gen"
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
 	"github.com/siper92/akha/projects/flow_gen/internal/parse"
 )
@@ -26,6 +26,9 @@ const (
 	flowInputFile = "flow_input"
 )
 
+//go:embed all:steps
+var Steps embed.FS
+
 func GetClarifyDef() (*parse.MDFlowStep, error) {
 	return readStepDef("1.clarify/clarify.md")
 }
@@ -43,7 +46,7 @@ func GetImplementDef() (*parse.MDFlowStep, error) {
 }
 
 func readStepDef(path string) (*parse.MDFlowStep, error) {
-	b, err := fs.ReadFile(flow_gen.Steps, "_defs/steps/site/"+path)
+	b, err := fs.ReadFile(Steps, "steps/"+path)
 	if err != nil {
 		return nil, err
 	}

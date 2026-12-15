@@ -1,0 +1,53 @@
+{{/* HomePage */}}
+{{define "content"}}
+<div>
+  <h1 class="text-2xl font-semibold tracking-tight">Flow runs</h1>
+  <p class="mt-1 text-ink-muted">Generation attempts found in <span class="mono">{{.EnvDir}}</span>, newest first.</p>
+</div>
+
+<div class="mt-6">{{template "stats" .Stats.Stats}}</div>
+
+<div class="card mt-6 overflow-x-auto">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Run</th>
+        <th>Status</th>
+        <th>Last step</th>
+        <th>Progress</th>
+        <th class="text-right">Tokens</th>
+        <th class="text-right">Cost</th>
+        <th>Started</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Runs}}
+      <tr>
+        <td>
+          <a href="{{.Href}}" class="mono font-semibold text-ink hover:text-accent">{{.ID}}</a>
+          <div class="mt-0.5 max-w-xs truncate text-ink-muted">{{.Title}}</div>
+        </td>
+        <td>{{template "status" .Status}}</td>
+        <td>
+          <div class="font-medium">{{.LastStep.Title}}</div>
+          <div class="mono text-ink-faint">{{.LastStep.Dir}}</div>
+        </td>
+        <td>
+          <div class="flex items-center gap-2">
+            <div class="h-1.5 w-24 overflow-hidden rounded-full bg-surface-sunken">
+              <div class="h-full rounded-full {{.Status.Dot}}" style="width: {{.Progress}}%"></div>
+            </div>
+            <span class="tabular-nums text-ink-muted">{{.StepsDone}}/{{.StepsTotal}}</span>
+          </div>
+        </td>
+        <td class="text-right tabular-nums">{{compact .Usage.TotalTokens}}</td>
+        <td class="text-right tabular-nums">{{usd .Usage.CostUSD}}</td>
+        <td class="mono whitespace-nowrap text-ink-muted">{{clock .StartedAt}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="7" class="py-12 text-center text-ink-muted">No runs found in this env folder.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

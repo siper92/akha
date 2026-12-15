@@ -43,26 +43,43 @@ func runSourceMap(ctx context.Context, args []string) error {
 	if *path == "" || *output == "" {
 		return ErrUsage
 	}
+
 	abs, err := filepath.Abs(*path)
 	if err != nil {
 		return err
 	}
+
 	files, err := sourcemap.NewParser().Parse(ctx, abs, sourcemap.Options{WithPrivate: *withPrivate})
 	if err != nil {
 		return err
 	}
+
 	data, err := sourcemap.NewEncoder().Encode(ctx, files)
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(*output, 0o755); err != nil {
+
+	return writeSourceMapFile(*output, filepath.Base(abs), data)
+}
+
+func writeSourceMapFile(output string, packageName string, data []byte) error {
+	if err := os.MkdirAll(output, 0o755); err != nil {
 		return err
 	}
-	name := fmt.Sprintf("source_map_%s_%s.goyml", filepath.Base(abs), time.Now().Format("20060102_150405"))
-	target := filepath.Join(*output, name)
+
+	name := fmt.Sprintf("source_map_%s_%s.goyml", packageName, time.Now().Format("20060102_150405"))
+	latestSourceMapName := fmt.Sprintf("source_map_%s_latest.goyml", packageName)
+	target := filepath.Join(output, name)
 	if err := os.WriteFile(target, data, 0o644); err != nil {
 		return err
 	}
+
+	latestSourceMap := filepath.Join(output, latestSourceMapName)
+	if err := os.WriteFile(latestSourceMap, data, 0o644); err != nil {
+		return err
+	}
+
 	fmt.Println(target)
+
 	return nil
 }

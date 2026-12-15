@@ -17,7 +17,7 @@ var _ SiteCreateStep = (*askStep)(nil)
 
 type askStep struct {
 	id     flow.StepID
-	cnf    stepConfig
+	cnf    StepConfig
 	def    *parse.MDFlowStep
 	input  flow.Key[string]
 	output flow.Key[string]

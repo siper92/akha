@@ -1,0 +1,6 @@
+# flow UI config — flags override these values, FLOWUI_* env vars override the file.
+env: _env
+port: 8080
+assets: asset
+title: Flow Gen
+debug: false

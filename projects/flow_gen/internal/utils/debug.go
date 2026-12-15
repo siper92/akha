@@ -78,16 +78,33 @@ type DebuggerService interface {
 }
 
 var (
-	once     sync.Once
+	debugMu  sync.RWMutex
 	debugger DebuggerService
 )
 
-func Debugger() DebuggerService {
-	once.Do(func() {
-		debugger = newLogger(Get())
-	})
+// InitDebugger sets the debugger used by Debug, Info, Warn and Error.
+// The console messages are written to out, a nil out defaults to os.Stdout.
+func InitDebugger(c *Config, out io.Writer) DebuggerService {
+	d := newLogger(c, out)
 
-	return debugger
+	debugMu.Lock()
+	debugger = d
+	debugMu.Unlock()
+
+	return d
+}
+
+// Debugger returns the current debugger, it is initiated with the current config and os.Stdout on first use.
+func Debugger() DebuggerService {
+	debugMu.RLock()
+	d := debugger
+	debugMu.RUnlock()
+
+	if d != nil {
+		return d
+	}
+
+	return InitDebugger(Get(), os.Stdout)
 }
 
 func Debug(format string, args ...any) { Debugger().Debug(format, args...) }
@@ -108,12 +125,16 @@ type logger struct {
 
 var _ DebuggerService = (*logger)(nil)
 
-func newLogger(c *Config) *logger {
+func newLogger(c *Config, out io.Writer) *logger {
+	if out == nil {
+		out = os.Stdout
+	}
+
 	return &logger{
 		dir:    filepath.Join(c.CacheDir, "debug"),
 		level:  parseLevel(c.DebugLevel),
 		toFile: c.DebugOutput == DebugOutputFile,
-		out:    os.Stdout,
+		out:    out,
 	}
 }
 

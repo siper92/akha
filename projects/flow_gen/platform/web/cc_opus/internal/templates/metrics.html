@@ -1,0 +1,62 @@
+{{/* MetricsPage */}}
+{{define "content"}}
+{{template "stephead" .}}
+
+<section class="mt-6">{{template "stats" .Usage.Stats}}</section>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <section class="card p-4">
+    <h2 class="label">Tokens</h2>
+    <div class="mt-4 space-y-3">
+      {{range .TokenBars}}
+      <div>
+        <div class="flex justify-between text-xs"><span class="text-ink-muted">{{.Label}}</span><span class="tabular-nums">{{.Value}}</span></div>
+        <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-sunken"><div class="h-full rounded-full {{.Tone}}" style="width: {{.Pct}}%"></div></div>
+      </div>
+      {{end}}
+    </div>
+  </section>
+
+  {{if .TaskBars}}
+  <section class="card p-4">
+    <h2 class="label">Tokens per task</h2>
+    <div class="mt-4 space-y-3">
+      {{range .TaskBars}}
+      <div>
+        <div class="flex justify-between gap-3 text-xs">
+          <span class="min-w-0 truncate">
+            <span class="mono text-ink-faint">{{.Label}}</span>
+            {{if .Href}}<a class="ml-1 hover:text-accent" href="{{.Href}}">{{.Sub}}</a>{{else}}<span class="ml-1 text-ink-muted">{{.Sub}}</span>{{end}}
+          </span>
+          <span class="shrink-0 tabular-nums">{{.Value}}</span>
+        </div>
+        <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-sunken"><div class="h-full rounded-full {{.Tone}}" style="width: {{.Pct}}%"></div></div>
+      </div>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
+</div>
+
+<section class="card mt-6 overflow-x-auto">
+  <header class="flex items-center justify-between border-b border-line px-4 py-2.5">
+    <h2 class="label">Events</h2>
+    <a class="link text-xs" href="/flow/{{.Run.ID}}/file/metrics.jsonl">metrics.jsonl</a>
+  </header>
+  <table class="tbl">
+    <thead><tr><th>Time</th><th>Scope</th><th>Event</th><th class="text-right">Value</th></tr></thead>
+    <tbody>
+      {{range .Events}}
+      <tr>
+        <td class="mono whitespace-nowrap text-ink-muted">{{clock .Time}}</td>
+        <td class="mono text-ink-muted">{{or .Scope .Step}}</td>
+        <td class="mono">{{.Name}}</td>
+        <td class="text-right tabular-nums">{{.ValueLabel}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="4" class="py-12 text-center text-ink-muted">No metrics recorded for this step.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

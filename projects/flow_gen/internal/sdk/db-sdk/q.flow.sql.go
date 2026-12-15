@@ -88,7 +88,7 @@ func (q *Queries) InsertFlowRun(ctx context.Context, name string) (FlowRun, erro
 }
 
 const listFlowSteps = `-- name: ListFlowSteps :many
-SELECT id, flow_run_id, step_id, input_file_path, output_file_path, status, error, start_time, end_time FROM flow_step
+SELECT id, flow_run_id, step_id, status, error, start_time, end_time FROM flow_step
 WHERE flow_run_id = ?
 ORDER BY id
 `
@@ -106,8 +106,6 @@ func (q *Queries) ListFlowSteps(ctx context.Context, flowRunID int64) ([]FlowSte
 			&i.ID,
 			&i.FlowRunID,
 			&i.StepID,
-			&i.InputFilePath,
-			&i.OutputFilePath,
 			&i.Status,
 			&i.Error,
 			&i.StartTime,
@@ -138,30 +136,21 @@ func (q *Queries) ReopenFlowRun(ctx context.Context, id int64) error {
 }
 
 const startFlowStep = `-- name: StartFlowStep :exec
-INSERT INTO flow_step (flow_run_id, step_id, input_file_path, output_file_path)
-VALUES (?, ?, ?, ?)
+INSERT INTO flow_step (flow_run_id, step_id)
+VALUES (?, ?)
 ON CONFLICT (flow_run_id, step_id) DO UPDATE
-SET input_file_path = excluded.input_file_path,
-    output_file_path = excluded.output_file_path,
-    status = 'running',
+SET status = 'running',
     error = '',
     start_time = CURRENT_TIMESTAMP,
     end_time = NULL
 `
 
 type StartFlowStepParams struct {
-	FlowRunID      int64  `json:"flow_run_id"`
-	StepID         string `json:"step_id"`
-	InputFilePath  string `json:"input_file_path"`
-	OutputFilePath string `json:"output_file_path"`
+	FlowRunID int64  `json:"flow_run_id"`
+	StepID    string `json:"step_id"`
 }
 
 func (q *Queries) StartFlowStep(ctx context.Context, arg StartFlowStepParams) error {
-	_, err := q.db.ExecContext(ctx, startFlowStep,
-		arg.FlowRunID,
-		arg.StepID,
-		arg.InputFilePath,
-		arg.OutputFilePath,
-	)
+	_, err := q.db.ExecContext(ctx, startFlowStep, arg.FlowRunID, arg.StepID)
 	return err
 }

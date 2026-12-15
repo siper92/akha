@@ -1,0 +1,106 @@
+{{/* FlowPage */}}
+{{define "content"}}
+{{with .Run}}
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div class="min-w-0">
+    <div class="mono text-ink-faint">{{.Dir}}</div>
+    <h1 class="mt-1 flex items-center gap-3 text-2xl font-semibold tracking-tight"><span class="font-mono">{{.ID}}</span> {{template "status" .Status}}</h1>
+    <p class="mt-1 max-w-2xl text-ink-muted">{{.Title}}</p>
+  </div>
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
+    <dt class="text-ink-faint">Started</dt><dd class="mono text-right">{{clock .StartedAt}}</dd>
+    <dt class="text-ink-faint">Updated</dt><dd class="mono text-right">{{clock .UpdatedAt}}</dd>
+    <dt class="text-ink-faint">Last step</dt><dd class="mono text-right">{{.LastStep.Dir}}</dd>
+    <dt class="text-ink-faint">Progress</dt><dd class="mono text-right">{{.StepsDone}}/{{.StepsTotal}} steps</dd>
+  </dl>
+</div>
+{{end}}
+
+<section class="mt-6">{{template "stats" .Run.Usage.Stats}}</section>
+
+<section class="mt-8">
+  <h2 class="label mb-3">Pipeline</h2>
+  {{template "rail" .Rail}}
+</section>
+
+{{with .Implement}}
+<section class="mt-4 flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+  <span class="mr-2 text-ink-muted">Implementation work</span>
+  <a href="{{.StoriesHref}}" class="chip">Stories <b class="tabular-nums">{{.StoryCount}}</b></a>
+  <a href="{{.TasksHref}}" class="chip">Tasks <b class="tabular-nums">{{.TaskCount}}</b></a>
+  <a href="{{.MetricsHref}}" class="chip">Metrics</a>
+</section>
+{{end}}
+
+<div class="mt-8 grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card overflow-hidden">
+      <header class="flex items-center justify-between border-b border-line px-4 py-2.5">
+        <h2 class="label">Flow input</h2>
+        <span class="mono text-ink-faint">exec/flow_input</span>
+      </header>
+      <pre class="mono whitespace-pre-wrap px-4 py-3 leading-relaxed">{{.Run.Input}}</pre>
+    </section>
+
+    <section class="card overflow-x-auto">
+      <header class="border-b border-line px-4 py-2.5"><h2 class="label">Executions</h2></header>
+      <table class="tbl">
+        <thead><tr><th>exec/</th><th>Status</th><th>Started</th><th>Note</th></tr></thead>
+        <tbody>
+          {{range .Run.Executions}}
+          <tr>
+            <td class="mono">{{.Stamp}}</td>
+            <td>{{template "status" .Status}}</td>
+            <td class="mono whitespace-nowrap text-ink-muted">{{clock .StartedAt}}</td>
+            <td class="text-ink-muted">{{.Note}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card overflow-x-auto">
+      <header class="border-b border-line px-4 py-2.5"><h2 class="label">Steps</h2></header>
+      <table class="tbl">
+        <thead><tr><th>Step</th><th>Status</th><th class="text-right">Tokens</th><th class="text-right">Cost</th><th class="text-right">Duration</th><th></th></tr></thead>
+        <tbody>
+          {{range .Run.Steps}}
+          <tr>
+            <td><a href="{{.Href}}" class="font-medium hover:text-accent">{{.Title}}</a> <span class="mono text-ink-faint">{{.Dir}}</span></td>
+            <td>{{template "status" .Status}}</td>
+            <td class="text-right tabular-nums">{{compact .Usage.TotalTokens}}</td>
+            <td class="text-right tabular-nums">{{usd .Usage.CostUSD}}</td>
+            <td class="text-right tabular-nums">{{dur .Usage.Duration}}</td>
+            <td class="whitespace-nowrap text-right text-xs">
+              {{if .HasWork}}<a class="link" href="{{.StoriesHref}}">stories</a> · <a class="link" href="{{.TasksHref}}">tasks</a> · {{end}}<a class="link" href="{{.MetricsHref}}">metrics</a>
+            </td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <section>
+      <h2 class="label mb-2">Step prompts</h2>
+      <div class="space-y-2">{{range .Run.Prompts}}{{template "fileref" .}}{{end}}</div>
+    </section>
+    <section>
+      <h2 class="label mb-2">Run files</h2>
+      <div class="space-y-2">{{range .Run.Files}}{{template "fileref" .}}{{end}}</div>
+    </section>
+    <section class="card">
+      <header class="border-b border-line px-4 py-2.5"><h2 class="label">Config</h2></header>
+      <dl class="divide-y divide-line">
+        {{range .Run.Config}}
+        <div class="flex justify-between gap-4 px-4 py-2">
+          <dt class="mono text-ink-muted">{{.Key}}</dt>
+          <dd class="mono truncate text-right">{{.Value}}</dd>
+        </div>
+        {{end}}
+      </dl>
+    </section>
+  </aside>
+</div>
+{{end}}

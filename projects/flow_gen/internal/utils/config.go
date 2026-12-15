@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -28,13 +29,10 @@ var (
 )
 
 const (
-	defaultFile = ".env"
+	defaultFile       = ".env"
+	defaultConfigType = "dotenv"
 
-	keyCacheDir      = "cache_dir"
-	keyDB            = "db"
-	keyOutputDir     = "output_dir"
 	keyAPIKey        = "anthropic_api_key"
-	keyModel         = "model"
 	keyMaxTokens     = "max_tokens"
 	keyMaxToolRounds = "max_tool_rounds"
 	keyDebugOutput   = "debug_output"
@@ -42,33 +40,99 @@ const (
 
 	envAPIKey = "ANTHROPIC_API_KEY"
 
-	defaultCacheDir      = "_env/.cache"
-	defaultDB            = "_env/flow_gen.db"
-	defaultOutputDir     = "_env/output"
-	defaultModel         = "claude-opus-5-5"
-	defaultMaxTokens     = 64000
-	defaultMaxToolRounds = 50
-	defaultDebugOutput   = DebugOutputStdout
-	defaultDebugLevel    = DebugLevelInfo
+	DefaultCacheDir      = "_env/.cache"
+	DefaultOutputDir     = "_env/output"
+	DefaultModel         = "claude-haiku-5-5"
+	DefaultMaxTokens     = 64000
+	DefaultMaxToolRounds = 50
+	DefaultDebugOutput   = DebugOutputStdout
+	DefaultDebugLevel    = DebugLevelInfo
 )
 
-var ErrInvalid = errors.New("cfg: invalid value")
+var (
+	ErrRead    = errors.New("cfg: read config")
+	ErrDecode  = errors.New("cfg: decode config")
+	ErrInvalid = errors.New("cfg: invalid value")
+)
 
-var current atomic.Pointer[Config]
-
-type Config struct {
-	CacheDir        string
-	DB              string
-	OutputDir       string
-	AnthropicAPIKey string
-	Model           string
-	MaxTokens       int64
-	MaxToolRounds   int
-	DebugOutput     string
-	DebugLevel      string
+type Loader[T any] interface {
+	Load(path string, opts ...Option) (T, error)
 }
 
 type Option func(v *viper.Viper)
+
+type defaulter interface {
+	setDefaults()
+}
+
+type validator interface {
+	validate() error
+}
+
+type loader[T any] struct{}
+
+type Config struct {
+	CacheDir        string `mapstructure:"cache_dir"`
+	OutputDir       string `mapstructure:"output_dir"`
+	AnthropicAPIKey string `mapstructure:"anthropic_api_key"`
+	Model           string `mapstructure:"model"`
+	MaxTokens       int64  `mapstructure:"max_tokens"`
+	MaxToolRounds   int    `mapstructure:"max_tool_rounds"`
+	DebugOutput     string `mapstructure:"debug_output"`
+	DebugLevel      string `mapstructure:"debug_level"`
+}
+
+var (
+	_ Loader[Config] = (*loader[Config])(nil)
+	_ defaulter      = (*Config)(nil)
+	_ validator      = (*Config)(nil)
+)
+
+func NewLoader[T any]() Loader[T] {
+	return &loader[T]{}
+}
+
+func (l *loader[T]) Load(configPath string, opts ...Option) (T, error) {
+	var out T
+	v := viper.New()
+	for _, opt := range opts {
+		opt(v)
+	}
+
+	file, err := resolveFile(configPath)
+	if err != nil {
+		return out, err
+	}
+
+	if file != "" {
+		v.SetConfigFile(file)
+		if !slices.Contains(viper.SupportedExts, strings.TrimPrefix(filepath.Ext(file), ".")) {
+			v.SetConfigType(defaultConfigType)
+		}
+
+		if err := v.ReadInConfig(); err != nil {
+			return out, fmt.Errorf("%w: %s: %v", ErrRead, file, err)
+		}
+	}
+
+	if err := v.Unmarshal(&out); err != nil {
+		return out, fmt.Errorf("%w: %s: %v", ErrDecode, file, err)
+	}
+
+	if d, ok := any(&out).(defaulter); ok {
+		d.setDefaults()
+	}
+
+	if c, ok := any(&out).(validator); ok {
+		if err := c.validate(); err != nil {
+			return out, err
+		}
+	}
+
+	return out, nil
+}
+
+var current atomic.Pointer[Config]
 
 func WithDebugLevel(level string) Option {
 	return func(v *viper.Viper) { v.Set(keyDebugLevel, level) }
@@ -78,45 +142,27 @@ func WithDebugOutput(output string) Option {
 	return func(v *viper.Viper) { v.Set(keyDebugOutput, output) }
 }
 
-func Load(path string, opts ...Option) (*Config, error) {
-	v := newViper()
-	for _, opt := range opts {
-		opt(v)
-	}
+func withEnv(key string, env string) Option {
+	return func(v *viper.Viper) { _ = v.BindEnv(key, env) }
+}
 
-	file, err := resolveFile(path)
+func Load(path string, opts ...Option) (*Config, error) {
+	opts = append([]Option{withEnv(keyAPIKey, envAPIKey)}, opts...)
+
+	c, err := NewLoader[Config]().Load(path, opts...)
 	if err != nil {
 		return nil, err
 	}
-	if file != "" {
-		v.SetConfigFile(file)
-		v.SetConfigType("dotenv")
-		if err := v.ReadInConfig(); err != nil {
-			return nil, fmt.Errorf("cfg: read %s: %w", file, err)
-		}
-	}
 
-	c := fromViper(v)
-	if c.MaxTokens <= 0 {
-		return nil, fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxTokens)
-	}
-	if c.MaxToolRounds <= 0 {
-		return nil, fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxToolRounds)
-	}
-	if !slices.Contains(debugOutputs, c.DebugOutput) {
-		return nil, fmt.Errorf("%w: %s must be one of %s", ErrInvalid, keyDebugOutput, strings.Join(debugOutputs, ", "))
-	}
-	if !slices.Contains(debugLevels, c.DebugLevel) {
-		return nil, fmt.Errorf("%w: %s must be one of %s", ErrInvalid, keyDebugLevel, strings.Join(debugLevels, ", "))
-	}
+	current.Store(&c)
 
-	current.Store(c)
+	Debug(
+		"config: log_level=%s cache=%s output=%s model=%s max_tokens=%d max_tool_rounds=%d",
+		c.DebugLevel, c.CacheDir, c.OutputDir,
+		c.Model, c.MaxTokens, c.MaxToolRounds,
+	)
 
-	Debug("config: log_level=%s db=%s cache=%s output=%s model=%s max_tokens=%d max_tool_rounds=%d",
-		c.DebugLevel, c.DB, c.CacheDir, c.OutputDir,
-		c.Model, c.MaxTokens, c.MaxToolRounds)
-
-	return c, nil
+	return &c, nil
 }
 
 func Get() *Config {
@@ -124,36 +170,57 @@ func Get() *Config {
 		return c
 	}
 
-	return fromViper(newViper())
+	c := &Config{AnthropicAPIKey: os.Getenv(envAPIKey)}
+	c.setDefaults()
+
+	return c
 }
 
-func newViper() *viper.Viper {
-	v := viper.New()
-	v.SetDefault(keyCacheDir, defaultCacheDir)
-	v.SetDefault(keyDB, defaultDB)
-	v.SetDefault(keyOutputDir, defaultOutputDir)
-	v.SetDefault(keyModel, defaultModel)
-	v.SetDefault(keyMaxTokens, defaultMaxTokens)
-	v.SetDefault(keyMaxToolRounds, defaultMaxToolRounds)
-	v.SetDefault(keyDebugOutput, defaultDebugOutput)
-	v.SetDefault(keyDebugLevel, defaultDebugLevel)
-	_ = v.BindEnv(keyAPIKey, envAPIKey)
+func (c *Config) setDefaults() {
+	c.DebugOutput = strings.ToLower(c.DebugOutput)
+	c.DebugLevel = strings.ToLower(c.DebugLevel)
 
-	return v
-}
-
-func fromViper(v *viper.Viper) *Config {
-	return &Config{
-		CacheDir:        v.GetString(keyCacheDir),
-		DB:              v.GetString(keyDB),
-		OutputDir:       v.GetString(keyOutputDir),
-		AnthropicAPIKey: v.GetString(keyAPIKey),
-		Model:           v.GetString(keyModel),
-		MaxTokens:       v.GetInt64(keyMaxTokens),
-		MaxToolRounds:   v.GetInt(keyMaxToolRounds),
-		DebugOutput:     strings.ToLower(v.GetString(keyDebugOutput)),
-		DebugLevel:      strings.ToLower(v.GetString(keyDebugLevel)),
+	if c.CacheDir == "" {
+		c.CacheDir = DefaultCacheDir
 	}
+	if c.OutputDir == "" {
+		c.OutputDir = DefaultOutputDir
+	}
+	if c.Model == "" {
+		c.Model = DefaultModel
+	}
+	if c.MaxTokens == 0 {
+		c.MaxTokens = DefaultMaxTokens
+	}
+	if c.MaxToolRounds == 0 {
+		c.MaxToolRounds = DefaultMaxToolRounds
+	}
+	if c.DebugOutput == "" {
+		c.DebugOutput = DefaultDebugOutput
+	}
+	if c.DebugLevel == "" {
+		c.DebugLevel = DefaultDebugLevel
+	}
+}
+
+func (c *Config) validate() error {
+	if c.MaxTokens <= 0 {
+		return fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxTokens)
+	}
+
+	if c.MaxToolRounds <= 0 {
+		return fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxToolRounds)
+	}
+
+	if !slices.Contains(debugOutputs, c.DebugOutput) {
+		return fmt.Errorf("%w: %s must be one of %s", ErrInvalid, keyDebugOutput, strings.Join(debugOutputs, ", "))
+	}
+
+	if !slices.Contains(debugLevels, c.DebugLevel) {
+		return fmt.Errorf("%w: %s must be one of %s", ErrInvalid, keyDebugLevel, strings.Join(debugLevels, ", "))
+	}
+
+	return nil
 }
 
 func resolveFile(path string) (string, error) {

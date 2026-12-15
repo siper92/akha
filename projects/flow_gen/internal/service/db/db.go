@@ -42,7 +42,7 @@ type Store interface {
 	ReopenRun(ctx context.Context, runID int64) error
 	FinishRun(ctx context.Context, runID int64, cause error) error
 
-	StartStep(ctx context.Context, runID int64, stepID, inputPath, outputPath string) error
+	StartStep(ctx context.Context, runID int64, stepID string) error
 	FinishStep(ctx context.Context, runID int64, stepID string, cause error) error
 	Steps(ctx context.Context, runID int64) ([]db_sdk.FlowStep, error)
 

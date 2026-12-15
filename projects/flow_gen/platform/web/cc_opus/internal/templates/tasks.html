@@ -1,0 +1,49 @@
+{{/* TasksPage */}}
+{{define "content"}}
+{{template "stephead" .}}
+
+<div class="mt-6 flex flex-wrap gap-2">
+  {{range .Counts}}
+  <span class="chip"><span class="h-1.5 w-1.5 rounded-full {{.Status.Dot}}"></span>{{.Status.Label}} <b class="tabular-nums">{{.N}}</b></span>
+  {{end}}
+</div>
+
+<div class="card mt-4 overflow-x-auto">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Task</th>
+        <th>Title</th>
+        <th>Status</th>
+        <th class="text-right">In</th>
+        <th class="text-right">Out</th>
+        <th class="text-right">Cost</th>
+        <th class="text-right">Duration</th>
+        <th>Files</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Tasks}}
+      <tr>
+        <td class="mono whitespace-nowrap text-ink-muted">{{.Code}}</td>
+        <td>
+          <div class="font-medium">{{.Title}}</div>
+          <div class="mono text-ink-faint">{{.ID}}</div>
+        </td>
+        <td>{{template "status" .Status}}</td>
+        <td class="text-right tabular-nums">{{compact .Usage.InputTokens}}</td>
+        <td class="text-right tabular-nums">{{compact .Usage.OutputTokens}}</td>
+        <td class="text-right tabular-nums">{{usd .Usage.CostUSD}}</td>
+        <td class="text-right tabular-nums">{{dur .Usage.Duration}}</td>
+        <td class="whitespace-nowrap text-xs">
+          {{with .Input.Href}}<a class="link" href="{{.}}">input</a>{{else}}<span class="text-ink-faint">—</span>{{end}}
+          {{with .Output.Href}} · <a class="link" href="{{.}}">output</a>{{end}}
+        </td>
+      </tr>
+      {{else}}
+      <tr><td colspan="8" class="py-12 text-center text-ink-muted">No tasks yet.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

@@ -8,13 +8,11 @@ CREATE TABLE IF NOT EXISTS flow_run (
   end_time TIMESTAMP
 );
 
--- Step of a run, content is in the files
+-- Step of a run, content is in the exec folder of the run
 CREATE TABLE IF NOT EXISTS flow_step (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   flow_run_id INTEGER NOT NULL REFERENCES flow_run(id),
   step_id TEXT NOT NULL,
-  input_file_path TEXT NOT NULL DEFAULT '',
-  output_file_path TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'completed', 'failed')),
   error TEXT NOT NULL DEFAULT '',
   start_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
