@@ -125,7 +125,6 @@ type StepRecord struct {
 
 type RunInfo interface {
 	RunID() string
-	FlowName() string
 	CurrentStep() StepID
 	History() []StepRecord
 }

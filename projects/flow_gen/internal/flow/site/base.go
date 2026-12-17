@@ -23,7 +23,7 @@ const (
 	TasksStepID     flow.StepID = "tasks"
 	ImplementStepID flow.StepID = "implement"
 
-	flowInputFile = "flow_input"
+	flowInputFile = "task_input"
 )
 
 //go:embed all:steps

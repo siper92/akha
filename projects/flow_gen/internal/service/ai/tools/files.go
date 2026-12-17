@@ -28,7 +28,7 @@ func Files(fs vfs.FSService) []ai.Tool {
 			"Read a text file and return its content.",
 			fileSchema(),
 			func(ctx context.Context, in fileInput) (string, error) {
-				return fs.ReadFile(ctx, in.FileName)
+				return fs.ReadFile(in.FileName)
 			},
 		),
 		ai.NewTool(
@@ -42,7 +42,7 @@ func Files(fs vfs.FSService) []ai.Tool {
 				Required: []string{"fileName", "content"},
 			},
 			func(ctx context.Context, in writeFileInput) (string, error) {
-				return "written " + in.FileName, fs.WriteFile(ctx, in.FileName, in.Content)
+				return "written " + in.FileName, fs.WriteFile(in.FileName, in.Content)
 			},
 		),
 		ai.NewTool(
@@ -50,7 +50,7 @@ func Files(fs vfs.FSService) []ai.Tool {
 			"List the entries of a directory, one per line, directories end with a slash.",
 			dirSchema("Directory path relative to the root directory, use . for the root directory."),
 			func(ctx context.Context, in dirInput) (string, error) {
-				entries, err := fs.ReadDir(ctx, in.DirName)
+				entries, err := fs.ReadDir(in.DirName)
 				if err != nil {
 					return "", err
 				}
@@ -62,7 +62,7 @@ func Files(fs vfs.FSService) []ai.Tool {
 			"Create a directory with its missing parents.",
 			dirSchema("Directory path relative to the root directory."),
 			func(ctx context.Context, in dirInput) (string, error) {
-				return "created " + in.DirName, fs.CreateDir(ctx, in.DirName)
+				return "created " + in.DirName, fs.CreateDir(in.DirName)
 			},
 		),
 		ai.NewTool(
@@ -70,7 +70,7 @@ func Files(fs vfs.FSService) []ai.Tool {
 			"Delete a file.",
 			fileSchema(),
 			func(ctx context.Context, in fileInput) (string, error) {
-				return "deleted " + in.FileName, fs.DeleteFile(ctx, in.FileName)
+				return "deleted " + in.FileName, fs.DeleteFile(in.FileName)
 			},
 		),
 		ai.NewTool(
@@ -78,7 +78,7 @@ func Files(fs vfs.FSService) []ai.Tool {
 			"Delete a directory with everything in it. The root directory can't be deleted.",
 			dirSchema("Directory path relative to the root directory."),
 			func(ctx context.Context, in dirInput) (string, error) {
-				return "deleted " + in.DirName, fs.DeleteDir(ctx, in.DirName)
+				return "deleted " + in.DirName, fs.DeleteDir(in.DirName)
 			},
 		),
 	}

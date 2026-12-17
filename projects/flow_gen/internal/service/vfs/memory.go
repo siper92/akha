@@ -1,7 +1,6 @@
 package vfs
 
 import (
-	"context"
 	"fmt"
 	"path"
 	"sort"
@@ -9,81 +8,80 @@ import (
 	"sync"
 )
 
-type Memory struct {
+type MemoryFS[T comparable] struct {
 	mu    sync.RWMutex
-	files map[string]string
+	files map[string]T
 	dirs  map[string]struct{}
 }
 
-var _ FSService = (*Memory)(nil)
+var _ FSService = (*MemoryFS[string])(nil)
 
-func NewMemory() *Memory {
-	return &Memory{
-		files: map[string]string{},
+func NewMemory[T comparable]() *MemoryFS[T] {
+	return &MemoryFS[T]{
+		files: map[string]T{},
 		dirs:  map[string]struct{}{rootDir: {}},
 	}
 }
 
-func (m *Memory) WriteFile(_ context.Context, name string, content string) error {
-	file, err := cleanNonRoot(name)
-	if err != nil {
-		return err
+func (m *MemoryFS[T]) Exists(name string) (bool, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	if m.isDir(name) {
+		return true, nil
 	}
 
+	if _, ok := m.files[name]; ok {
+		return true, nil
+	}
+
+	return false, nil
+}
+
+func (m *MemoryFS[T]) WriteFile(name string, content T) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if m.isDir(file) {
+	if m.isDir(name) {
 		return fmt.Errorf("%w: %s", ErrIsDir, name)
 	}
 
-	if err := m.makeDirs(path.Dir(file)); err != nil {
+	if err := m.makeDirs(path.Dir(name)); err != nil {
 		return err
 	}
-	m.files[file] = content
+	m.files[name] = content
 	return nil
 }
 
-func (m *Memory) ReadFile(_ context.Context, name string) (string, error) {
-	file, err := cleanNonRoot(name)
-	if err != nil {
-		return "", err
-	}
-
+func (m *MemoryFS[T]) ReadFile(name string) (T, error) {
+	var zero T
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	if m.isDir(file) {
-		return "", fmt.Errorf("%w: %s", ErrIsDir, name)
+	if m.isDir(name) {
+		return zero, fmt.Errorf("%w: %s", ErrIsDir, name)
 	}
 
-	content, ok := m.files[file]
+	content, ok := m.files[name]
 	if !ok {
-		return "", fmt.Errorf("%w: %s", ErrNotFound, name)
+		return zero, fmt.Errorf("%w: %s", ErrNotFound, name)
 	}
 
 	return content, nil
 }
 
-func (m *Memory) DeleteFile(_ context.Context, name string) error {
-	file, err := cleanNonRoot(name)
-	if err != nil {
-		return err
-	}
-
+func (m *MemoryFS[T]) DeleteFile(name string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if m.isDir(file) {
+	if m.isDir(name) {
 		return fmt.Errorf("%w: %s", ErrIsDir, name)
 	}
 
-	if _, ok := m.files[file]; !ok {
-		return fmt.Errorf("%w: %s", ErrNotFound, name)
+	if _, ok := m.files[name]; ok {
+		delete(m.files, name)
 	}
-	delete(m.files, file)
 
 	return nil
 }
 
-func (m *Memory) ReadDir(_ context.Context, name string) ([]Entry, error) {
+func (m *MemoryFS[T]) ReadDir(name string) ([]Entry, error) {
 	dir, err := cleanPath(name)
 	if err != nil {
 		return nil, err
@@ -110,7 +108,7 @@ func (m *Memory) ReadDir(_ context.Context, name string) ([]Entry, error) {
 	return entries, nil
 }
 
-func (m *Memory) CreateDir(_ context.Context, name string) error {
+func (m *MemoryFS[T]) CreateDir(name string) error {
 	dir, err := cleanPath(name)
 	if err != nil {
 		return err
@@ -121,7 +119,7 @@ func (m *Memory) CreateDir(_ context.Context, name string) error {
 	return m.makeDirs(dir)
 }
 
-func (m *Memory) DeleteDir(_ context.Context, name string) error {
+func (m *MemoryFS[T]) DeleteDir(name string) error {
 	dir, err := cleanNonRoot(name)
 	if err != nil {
 		return err
@@ -147,29 +145,32 @@ func (m *Memory) DeleteDir(_ context.Context, name string) error {
 	return nil
 }
 
-func (m *Memory) isDir(name string) bool {
+func (m *MemoryFS[T]) isDir(name string) bool {
 	_, ok := m.dirs[name]
 	return ok
 }
 
-func (m *Memory) requireDir(dir string, name string) error {
+func (m *MemoryFS[T]) requireDir(dir string, name string) error {
 	if m.isDir(dir) {
 		return nil
 	}
 	if _, ok := m.files[dir]; ok {
 		return fmt.Errorf("%w: %s", ErrNotDir, name)
 	}
+
 	return fmt.Errorf("%w: %s", ErrNotFound, name)
 }
 
-func (m *Memory) makeDirs(dir string) error {
-	for cur := dir; cur != rootDir; cur = path.Dir(cur) {
-		if _, ok := m.files[cur]; ok {
-			return fmt.Errorf("%w: %s", ErrNotDir, cur)
-		}
+func (m *MemoryFS[T]) makeDirs(dir string) error {
+	if m.isDir(dir) {
+		return nil
 	}
-	for cur := dir; cur != rootDir; cur = path.Dir(cur) {
-		m.dirs[cur] = struct{}{}
+
+	if _, ok := m.files[dir]; ok {
+		return fmt.Errorf("%w: %s", ErrNotDir, dir)
 	}
+
+	m.dirs[dir] = struct{}{}
+
 	return nil
 }

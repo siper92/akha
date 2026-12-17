@@ -1,7 +1,6 @@
 package vfs
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -25,12 +24,13 @@ type Entry struct {
 }
 
 type FSService interface {
-	WriteFile(ctx context.Context, name string, content string) error
-	ReadFile(ctx context.Context, name string) (string, error)
-	DeleteFile(ctx context.Context, name string) error
-	ReadDir(ctx context.Context, name string) ([]Entry, error)
-	CreateDir(ctx context.Context, name string) error
-	DeleteDir(ctx context.Context, name string) error
+	WriteFile(name string, content string) error
+	ReadFile(name string) (string, error)
+	Exists(name string) (bool, error)
+	DeleteFile(name string) error
+	ReadDir(name string) ([]Entry, error)
+	CreateDir(name string) error
+	DeleteDir(name string) error
 }
 
 func cleanPath(name string) (string, error) {

@@ -63,7 +63,6 @@ func (b *BasicFlow[S, D]) Info() RunInfo {
 
 	return runInfo{
 		runID:   b.params.RunID,
-		name:    b.params.Name,
 		current: b.current,
 		history: slices.Clone(b.history),
 	}
@@ -175,8 +174,6 @@ type runInfo struct {
 }
 
 func (r runInfo) RunID() string { return r.runID }
-
-func (r runInfo) FlowName() string { return r.name }
 
 func (r runInfo) CurrentStep() StepID { return r.current }
 

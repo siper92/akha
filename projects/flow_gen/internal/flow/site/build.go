@@ -34,7 +34,7 @@ var (
 	ErrInvalidParams = errors.New("invalid site params")
 )
 
-type Params struct {
+type SiteBuildParams struct {
 	OpenStore StoreFunc
 	CacheDir  string
 	StepDefs  fs.FS
@@ -46,72 +46,23 @@ type Params struct {
 	Services  ServicesFunc
 }
 
-func NewParams() *Params {
-	return &Params{}
-}
-
-func (p *Params) AddStore(open StoreFunc) *Params {
-	p.OpenStore = open
-	return p
-}
-
-func (p *Params) AddStepDefs(defs fs.FS) *Params {
-	p.StepDefs = defs
-	return p
-}
-
-func (p *Params) AddStep(steps ...SiteCreateStep) *Params {
-	p.Steps = append(p.Steps, steps...)
-	return p
-}
-
-func (p *Params) AddFlowGraph(graph flow.StepGraph) *Params {
-	p.SiteGraph = graph
-	return p
-}
-
-func (p *Params) AddServices(services ServicesFunc) *Params {
-	p.Services = services
-	return p
-}
-
-func (p *Params) AddCacheDir(dir string) *Params {
-	p.CacheDir = dir
-	return p
-}
-
-func (p *Params) AddInput(input string) *Params {
-	p.Input = input
-	return p
-}
-
-func (p *Params) AddFlowName(name string) *Params {
-	p.FlowName = name
-	return p
-}
-
-func (p *Params) OnlyStep(id flow.StepID) *Params {
-	p.Step = id
-	return p
-}
-
-func (p *Params) Build() (Params, error) {
+func (p SiteBuildParams) Build() (BuildSiteFlow, error) {
 	switch {
 	case p.OpenStore == nil:
-		return Params{}, fmt.Errorf("%w: store", ErrInvalidParams)
+		return SiteBuildParams{}, fmt.Errorf("%w: store", ErrInvalidParams)
 	case p.CacheDir == "":
-		return Params{}, fmt.Errorf("%w: cache dir", ErrInvalidParams)
+		return SiteBuildParams{}, fmt.Errorf("%w: cache dir", ErrInvalidParams)
 	case p.StepDefs == nil:
-		return Params{}, fmt.Errorf("%w: step definitions", ErrInvalidParams)
+		return SiteBuildParams{}, fmt.Errorf("%w: step definitions", ErrInvalidParams)
 	case p.Services == nil:
-		return Params{}, fmt.Errorf("%w: services", ErrInvalidParams)
+		return SiteBuildParams{}, fmt.Errorf("%w: services", ErrInvalidParams)
 	case len(p.Steps) == 0:
-		return Params{}, fmt.Errorf("%w: steps", ErrInvalidParams)
+		return SiteBuildParams{}, fmt.Errorf("%w: steps", ErrInvalidParams)
 	case len(p.SiteGraph) == 0:
-		return Params{}, fmt.Errorf("%w: flow graph", ErrInvalidParams)
+		return SiteBuildParams{}, fmt.Errorf("%w: flow graph", ErrInvalidParams)
 	}
 
-	return *p, nil
+	return p, nil
 }
 
 type BuildSiteFlow struct {
@@ -121,7 +72,7 @@ type BuildSiteFlow struct {
 	run     db_sdk.FlowRun
 }
 
-func NewSiteBuildFlow(ctx context.Context, p Params) (*BuildSiteFlow, error) {
+func NewSiteBuildFlow(ctx context.Context, p SiteBuildParams) (*BuildSiteFlow, error) {
 	if p.Step != "" && stepIndex(p.Step) < 0 {
 		return nil, fmt.Errorf("%w: %s", ErrUnknownStep, p.Step)
 	}
@@ -157,6 +108,8 @@ func (b *BuildSiteFlow) RunContext() RunContext { return b.rc }
 func (b *BuildSiteFlow) Close() error { return b.rc.Store.Close() }
 
 func (b *BuildSiteFlow) Run(ctx context.Context) flow.FlowResult {
+	utils.Info("flow: %s, step: %s", b.Name(), b.Info().CurrentStep())
+
 	started := time.Now()
 	result := b.machine.Run(ctx)
 
@@ -176,7 +129,7 @@ func (b *BuildSiteFlow) Run(ctx context.Context) flow.FlowResult {
 	return result
 }
 
-func start(ctx context.Context, p Params) (_ *BuildSiteFlow, err error) {
+func start(ctx context.Context, p SiteBuildParams) (_ *BuildSiteFlow, err error) {
 	if strings.TrimSpace(p.Input) == "" {
 		return nil, ErrEmptyInput
 	}
@@ -217,7 +170,7 @@ func start(ctx context.Context, p Params) (_ *BuildSiteFlow, err error) {
 	), nil
 }
 
-func resume(ctx context.Context, p Params) (_ *BuildSiteFlow, err error) {
+func resume(ctx context.Context, p SiteBuildParams) (_ *BuildSiteFlow, err error) {
 	rc, err := openRunContext(ctx, p, p.FlowName)
 	if err != nil {
 		return nil, err
@@ -252,7 +205,7 @@ func resume(ctx context.Context, p Params) (_ *BuildSiteFlow, err error) {
 	return newFlow(p, rc, run, sp, data, startStep), nil
 }
 
-func newFlow(p Params, rc RunContext, run db_sdk.FlowRun, sp *service.FlowService, data *BuildData, startStep flow.StepID) *BuildSiteFlow {
+func newFlow(p SiteBuildParams, rc RunContext, run db_sdk.FlowRun, sp *service.FlowService, data *BuildData, startStep flow.StepID) *BuildSiteFlow {
 	if p.Step != "" {
 		p.SiteGraph = stopAfter(p.SiteGraph, p.Step)
 	}

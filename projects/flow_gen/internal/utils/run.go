@@ -1,0 +1,34 @@
+package utils
+
+import (
+	"fmt"
+	"os"
+)
+
+type Code int
+
+const (
+	RunErrorCode Code = iota
+	RunWarningCode
+	RunInfoCode
+	RunDebugCode
+)
+
+func StopRun[T any](res T, errV error) T {
+	if errV != nil {
+		_, _ = fmt.Fprintf(os.Stderr, "Error: %v\n", errV)
+		os.Exit(int(RunErrorCode))
+	}
+
+	return res
+}
+
+func RunPanic(mes string, args ...any) {
+	panic(fmt.Sprintf(mes, args...))
+}
+
+func RunError(err error) {
+	if err != nil {
+		_, _ = fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+	}
+}

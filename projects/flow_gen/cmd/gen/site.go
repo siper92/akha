@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
 
@@ -21,80 +20,23 @@ import (
 
 type siteFlags struct {
 	configPath string
-	flowName   string
+	flowID     string
 	step       string
 	logLevel   string
 	debug      bool
 }
 
-func runSite(ctx context.Context, inputPath string, flags siteFlags) (err error) {
-	config, err := utils.Load(flags.configPath, flags.configOptions()...)
-	if err != nil {
-		return err
-	}
-	utils.InitDebugger(config, os.Stdout)
+func runSite(ctx context.Context, input string, config *utils.Config, flags siteFlags) (err error) {
+	siteFlow := utils.StopRun(site.SiteBuildParams{
+		RunContext: flow.NewRunContext(ctx, flow.RunContextParams{
+			BasePath:  config.CacheDir,
+			StepDefs:  site.Steps,
+			TaskInput: input,
+			FlowID:    flags.flowID,
+		}),
+	}.Build())
 
-	input, err := readInput(ctx, inputPath)
-	if err != nil {
-		return err
-	}
-
-	// ######################################################
-	params, err := site.NewParams().
-		AddStore(openStore).
-		AddCacheDir(config.CacheDir).
-		AddStepDefs(site.Steps).
-		AddInput(input).
-		AddFlowName(flags.flowName).
-		OnlyStep(flow.StepID(flags.step)).
-		AddFlowGraph(site.SiteFlowGraph).
-		AddStep(
-			site.NewClarifyStep(site.StepConfig{
-				Model: ai.GetConfigModelLevel(),
-			}),
-			site.NewPlanStep(site.StepConfig{
-				Model: ai.GetConfigModelLevel(),
-			}),
-			site.NewTaskStep(site.StepConfig{
-				Model: ai.GetConfigModelLevel(),
-			}),
-			site.NewImplementStep(site.StepConfig{
-				Model: ai.GetConfigModelLevel(),
-			}),
-		).
-		AddServices(func(ctx context.Context, rc site.RunContext, run db_sdk.FlowRun) (*service.FlowService, error) {
-			return newSiteServices(ctx, config, rc, run)
-		}).
-		Build()
-	if err != nil {
-		return err
-	}
-
-	siteFlow, err := site.NewSiteBuildFlow(ctx, params)
-	if err != nil {
-		return err
-	}
-
-	defer func() {
-		if closeErr := siteFlow.Close(); err == nil {
-			err = closeErr
-		}
-	}()
-
-	utils.Info("flow: %s, step: %s", siteFlow.Name(), siteFlow.Info().CurrentStep())
-	result := siteFlow.Run(ctx)
-	// ######################################################
-	if result.Err != nil {
-		return fmt.Errorf("%w, continue with --flow %s", result.Err, siteFlow.Name())
-	}
-
-	for _, record := range result.History {
-		utils.Info("%s: %s in %s", record.Step, record.Result.Outcome, record.Duration)
-	}
-
-	utils.Info("site: %s", filepath.Join(config.OutputDir, siteFlow.Name()))
-
-	return nil
+	return site.HandleFlowResult(siteFlow.Run(ctx))
 }
 
 func (f siteFlags) configOptions() []utils.Option {
@@ -119,12 +61,23 @@ func newSiteCmd() *cobra.Command {
 		Short: "Generate a site from an input file",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runSite(cmd.Context(), args[0], flags)
+			config, err := utils.Load(flags.configPath, flags.configOptions()...)
+			if err != nil {
+				return err
+			}
+			utils.InitDebugger(config, os.Stdout)
+
+			input, err := os.ReadFile(args[0])
+			if err != nil {
+				return err
+			}
+
+			return runSite(cmd.Context(), string(input), config, flags)
 		},
 	}
 
 	cmd.Flags().StringVar(&flags.configPath, "config", "", "config file, default is .env")
-	cmd.Flags().StringVar(&flags.flowName, "flow", "", "name of a flow to continue")
+	cmd.Flags().StringVar(&flags.flowID, "flow", "", "id of a flow to continue")
 	cmd.Flags().StringVar(&flags.step, "step", "", "run only this step, later steps need --flow")
 	cmd.Flags().BoolVar(&flags.debug, "debug", false, "set the log level to debug and log to the console")
 
@@ -158,16 +111,4 @@ func newSiteServices(ctx context.Context, config *utils.Config, rc site.RunConte
 		DB:      rc.Store,
 		Metrics: recorder,
 	}), nil
-}
-
-func readInput(ctx context.Context, path string) (string, error) {
-	dir, err := vfs.OpenDisk(filepath.Dir(path))
-	if err != nil {
-		return "", err
-	}
-
-	input, err := dir.ReadFile(ctx, filepath.Base(path))
-	utils.Debug("input: %s, %d bytes", path, len(input))
-
-	return input, err
 }
