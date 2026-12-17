@@ -10,7 +10,6 @@ import (
 
 	"github.com/siper92/akha/projects/flow_gen/internal/service/db"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/vfs"
-	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 )
 
 // the structure of a flow run folder:
@@ -49,7 +48,10 @@ func NewRunContext(ctx context.Context, p RunContextParams) (*RunContext, error)
 		return nil, err
 	}
 
-	virDIr := utils.StopRun(vfs.NewDisk(dir))
+	virDIr, err := vfs.NewDisk(dir)
+	if err != nil {
+		return nil, err
+	}
 
 	if p.FlowID == "" {
 		p.FlowID = "gen_run_" + time.Now().Format(execDirFormat)
@@ -62,8 +64,7 @@ func NewRunContext(ctx context.Context, p RunContextParams) (*RunContext, error)
 		StepDefs:  p.StepDefs,
 	}
 
-	err = rc.Init(ctx)
-	if err != nil {
+	if err = rc.Init(ctx); err != nil {
 		return nil, err
 	}
 
@@ -71,13 +72,19 @@ func NewRunContext(ctx context.Context, p RunContextParams) (*RunContext, error)
 }
 
 func (rc *RunContext) Init(ctx context.Context) error {
-	if !runExists(rc.Dir, rc.FlowID) {
-		if err := rc.VirtualFS.CreateDir(path.Join(rc.FlowID, runExecDir)); err != nil {
+	exists, err := rc.VirtualFS.Exists(rc.FlowID)
+	if err != nil {
+		return err
+	}
+
+	if !exists {
+		if err := rc.VirtualFS.CreateDir(rc.FlowID); err != nil {
 			return err
 		}
 	}
 
-	store, err := db.NewStore(ctx, path.Join(rc.Dir, rc.FlowID, runDBFile))
+	var store db.Store
+	store, err := rc.VirtualFS.W(path.Join(rc.FlowID, runDBFile))
 	if err != nil {
 		return err
 	}

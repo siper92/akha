@@ -28,12 +28,12 @@ type siteFlags struct {
 
 func runSite(ctx context.Context, input string, config *utils.Config, flags siteFlags) (err error) {
 	siteFlow := utils.StopRun(site.SiteBuildParams{
-		RunContext: flow.NewRunContext(ctx, flow.RunContextParams{
+		RunContext: utils.StopRun(flow.NewRunContext(ctx, flow.RunContextParams{
 			BasePath:  config.CacheDir,
 			StepDefs:  site.Steps,
 			TaskInput: input,
 			FlowID:    flags.flowID,
-		}),
+		})),
 	}.Build())
 
 	return site.HandleFlowResult(siteFlow.Run(ctx))
