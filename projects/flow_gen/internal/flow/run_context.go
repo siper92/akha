@@ -129,6 +129,19 @@ func (rc *RunContext) Init(ctx context.Context) error {
 	return rc.saveInput()
 }
 
+func (rc *RunContext) OutputDir() string {
+	return filepath.Join(rc.RootDir, runctx.OutputDir)
+}
+
+func (rc *RunContext) OpenOutput() (vfs.FSService, error) {
+	dir := rc.OutputDir()
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, fmt.Errorf("output: create %s: %w", dir, err)
+	}
+
+	return vfs.NewDisk(dir)
+}
+
 func (rc *RunContext) Close() error {
 	if rc.Repo != nil {
 		return rc.Repo.Close()

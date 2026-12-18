@@ -14,11 +14,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := newRootCmd().ExecuteContext(ctx); err != nil {
-		utils.Error("%v", err)
-		stop()
-		os.Exit(1)
-	}
+	utils.StopOnError(newRootCmd().ExecuteContext(ctx))
 }
 
 func newRootCmd() *cobra.Command {

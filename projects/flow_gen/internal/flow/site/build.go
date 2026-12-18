@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -21,7 +19,6 @@ import (
 	"github.com/siper92/akha/projects/flow_gen/internal/service/metrics"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/sourcemap"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/version"
-	"github.com/siper92/akha/projects/flow_gen/internal/service/vfs"
 	"github.com/siper92/akha/projects/flow_gen/internal/utils"
 )
 
@@ -305,10 +302,6 @@ func initialData(ctx context.Context, sp *service.FlowService, rc *flow.RunConte
 
 func newServices(ctx context.Context, p SiteBuildParams, run db_sdk.FlowRun) (*service.FlowService, error) {
 	rc := p.RunContext
-	cfg := p.Config
-	if cfg == nil {
-		cfg = utils.Get()
-	}
 
 	repo := p.Store
 	if repo == nil {
@@ -320,7 +313,7 @@ func newServices(ctx context.Context, p SiteBuildParams, run db_sdk.FlowRun) (*s
 		versions = rc.Versions
 	}
 
-	output, err := openOutput(cfg, rc.FlowID)
+	output, err := rc.OpenOutput()
 	if err != nil {
 		return nil, err
 	}
@@ -351,15 +344,6 @@ func newServices(ctx context.Context, p SiteBuildParams, run db_sdk.FlowRun) (*s
 	}
 
 	return service.NewFlowService(params), nil
-}
-
-func openOutput(cfg *utils.Config, flowID string) (vfs.FSService, error) {
-	dir := filepath.Join(cfg.OutputDir, flowID)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, fmt.Errorf("output: create %s: %w", dir, err)
-	}
-
-	return vfs.NewDisk(dir)
 }
 
 func newFlow(p SiteBuildParams, rc RunContext, run db_sdk.FlowRun, sp *service.FlowService, data *BuildData, startStep flow.StepID) *BuildSiteFlow {

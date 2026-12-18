@@ -33,23 +33,78 @@ task: unit of work ran in a step
 ```go
 package code_example
 
-func runSite(input string, config *utils.Config, flags siteFlags) (err error) {
-    siteFlow := utils.StopRun(site.SiteBuildParams{
-        RunContext: utils.StopRun(flow.NewRunContext(flow.RunContextParams{
-            BasePath:  config.CacheDir,
-            StepDefs:  site.Steps,
-            TaskInput: input,
-            FlowID:    flags.flowID,
-        })),
-		Store: utils.StopRun(flow.NewRepository(config)), // DB repository for flow state
-		Cache: utils.StopRun(flow.NewCache(config)), // Cache for intermediate results
-		APIProvider: utils.StopRun(flow.NewAPIServiceProvider(config)), // API service provider for external services
-		// services are: AI (anthropic/v2) API calls
-    }.Build())
-    
-    return site.HandleFlowResult(siteFlow.Run(ctx))
+func runSite(ctx context.Context, flags siteFlags, config *utils.Config, input string) error {
+	rc := utils.StopRun(flow.NewRunContext(ctx, flow.RunContextParams{
+		BasePath:  config.RunDir,
+		StepDefs:  site.Steps,
+		TaskInput: input,
+		FlowID:    flags.flowID,
+	}))
+
+	siteFlow := utils.StopRun(site.SiteBuildParams{
+		RunContext:  rc,
+		Store:       rc.Repo, // DB repository for flow state
+		Cache:       utils.StopRun(cache.New(config, rc.FlowID)), // in memory, lives as long as the run
+		APIProvider: utils.StopRun(api.New(config)), // AI (anthropic/v2) API calls
+	}.Build())
+	defer siteFlow.Close()
+
+	return site.HandleFlowResult(siteFlow.Run(ctx))
 }
 ```
+
+## Commands and flags
+The design aims for easy definition and one glance understanding. Every command file in `cmd/` has the same order:
+1. `<name>Flags` struct: all flags of the command, always first in the file
+2. `bind`: registers the flags, with name, default and description on one line
+3. `new<Name>Cmd`: use, short text, args, then one call to run
+4. `run<Name>(ctx, flags, ...)`: the work, flags are the first argument after ctx
+5. helpers: return errors, never exit
+
+```go
+type sourceMapFlags struct {
+	path        string
+	output      string
+	withPrivate bool
+}
+
+func (f *sourceMapFlags) bind(cmd *cobra.Command) {
+	cmd.Flags().StringVar(&f.path, "path", "", "directory to parse recursively")
+	cmd.Flags().StringVar(&f.output, "output", "", "directory for the source map file")
+	cmd.Flags().BoolVar(&f.withPrivate, "with-private", false, "include private funcs and types")
+	utils.StopOnError(cmd.MarkFlagRequired("path"))
+	utils.StopOnError(cmd.MarkFlagRequired("output"))
+}
+
+func newSourceMapCmd() *cobra.Command {
+	var flags sourceMapFlags
+	cmd := &cobra.Command{
+		Use:   "source-map",
+		Short: "Write a source map of a go module",
+		Args:  cobra.NoArgs,
+		Run: func(cmd *cobra.Command, _ []string) {
+			utils.StopOnError(runSourceMap(cmd.Context(), flags))
+		},
+	}
+	flags.bind(cmd)
+
+	return cmd
+}
+```
+
+- one command per file, `main.go` holds only `main` and `newRootCmd`
+- `main` is one line of work: `utils.StopOnError(newRootCmd().ExecuteContext(ctx))`
+- use `Run`, not `RunE`: errors exit through `utils.StopRun` (value + error) or `utils.StopOnError` (error only)
+- an error prints `Error: <message>` to stderr and exits with code 1
+- error messages name the action and the value that failed: `read input exmp.md: no such file`
+- `StopRun` and `StopOnError` skip deferred calls: after a resource is open, return the error if the resource must be closed
+- flag names are kebab-case, descriptions are lowercase with no dot at the end
+- no flag name constants, no loose flag variables, no viper in `cmd/` (viper is only for `utils.Load`)
+
+## Run context files
+- everything a run creates is in `<RUN_DIR>/<flow id>/`: DB, step files, AI calls, and the generated site in `output/`
+- the cache is in memory and is lost when the run ends, never use it for data that a later run needs
+- `akha_utils seed` creates the DB of a run context from its files, or a new sample context when there is none
 
 ```UI_definition_sudo_code
 // this shows UI and data structure of structs

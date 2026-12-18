@@ -35,6 +35,11 @@ gen: clear gen-sqlc css-styles
 source-map:
     go run ./cmd/utils source-map --path ./ --output _env/.dev_cache/ --with-private
 
+# init the DB of a run context, a missing path falls back to the latest context in _env/runs
+[group('dev')]
+seed path="_env/_exmp/run":
+    go run ./cmd/utils seed --path "{{path}}"
+
 [group('run')]
 site-flow file="_env/_exmp/static/exmp_lvl1.md":
     go run ./cmd/gen site "{{file}}" --debug

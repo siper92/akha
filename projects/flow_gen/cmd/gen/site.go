@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
 
 	"github.com/spf13/cobra"
@@ -32,21 +33,18 @@ func newSiteCmd() *cobra.Command {
 		Run: func(cmd *cobra.Command, args []string) {
 			config := utils.StopRun(utils.Load(flags.configPath, flags.configOptions()...))
 			utils.InitDebugger(config, os.Stdout)
-			input := utils.StopRun(os.ReadFile(args[0]))
+			input := utils.StopRun(readSiteInput(args[0]))
 
-			utils.StopOnError(runSite(cmd.Context(), string(input), config, flags))
+			utils.StopOnError(runSite(cmd.Context(), flags, config, input))
 		},
 	}
 
-	cmd.Flags().StringVar(&flags.configPath, "config", "", "config file, default is .env")
-	cmd.Flags().StringVar(&flags.flowID, "flow", "", "id of a flow to continue")
-	cmd.Flags().StringVar(&flags.step, "step", "", "run only this step, later steps need --flow")
-	cmd.Flags().BoolVar(&flags.debug, "debug", false, "set the log level to debug and log to the console")
+	flags.bind(cmd)
 
 	return cmd
 }
 
-func runSite(ctx context.Context, input string, config *utils.Config, flags siteFlags) error {
+func runSite(ctx context.Context, flags siteFlags, config *utils.Config, input string) error {
 	rc := utils.StopRun(flow.NewRunContext(ctx, flow.RunContextParams{
 		BasePath:  config.RunDir,
 		StepDefs:  site.Steps,
@@ -76,10 +74,23 @@ func runSite(ctx context.Context, input string, config *utils.Config, flags site
 	}.Build())
 	defer siteFlow.Close()
 
-	return site.HandleFlowResult(siteFlow.Run(ctx))
+	if err := site.HandleFlowResult(siteFlow.Run(ctx)); err != nil {
+		return fmt.Errorf("%w, continue with --flow %s", err, rc.FlowID)
+	}
+	utils.Info("site: %s", rc.OutputDir())
+
+	return nil
 }
 
-func (f siteFlags) configOptions() []utils.Option {
+func (f *siteFlags) bind(cmd *cobra.Command) {
+	cmd.Flags().StringVar(&f.configPath, "config", "", "config file, default is .env")
+	cmd.Flags().StringVar(&f.flowID, "flow", "", "id of a flow to continue")
+	cmd.Flags().StringVar(&f.step, "step", "", "run only this step, later steps need --flow")
+	cmd.Flags().StringVar(&f.logLevel, "log-level", "", "log level")
+	cmd.Flags().BoolVar(&f.debug, "debug", false, "set the log level to debug and log to the console")
+}
+
+func (f *siteFlags) configOptions() []utils.Option {
 	if f.debug {
 		return []utils.Option{
 			utils.WithDebugLevel(utils.DebugLevelDebug),
@@ -92,4 +103,13 @@ func (f siteFlags) configOptions() []utils.Option {
 	}
 
 	return nil
+}
+
+func readSiteInput(path string) (string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("read input file %s: %w", path, err)
+	}
+
+	return string(data), nil
 }

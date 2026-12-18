@@ -53,7 +53,6 @@ const (
 	DefaultSourceMapRoot = "."
 
 	DefaultCacheDir      = "_env/.cache"
-	DefaultOutputDir     = "_env/output"
 	DefaultModel         = "claude-haiku-5-5"
 	DefaultMaxTokens     = 64000
 	DefaultMaxToolRounds = 50
@@ -85,7 +84,6 @@ type loader[T any] struct{}
 
 type Config struct {
 	CacheDir        string `mapstructure:"cache_dir"`
-	OutputDir       string `mapstructure:"output_dir"`
 	AnthropicAPIKey string `mapstructure:"anthropic_api_key"`
 	Model           string `mapstructure:"model"`
 	MaxTokens       int64  `mapstructure:"max_tokens"`
@@ -191,8 +189,8 @@ func Load(path string, opts ...Option) (*Config, error) {
 	current.Store(&c)
 
 	Debug(
-		"config: log_level=%s cache=%s output=%s model=%s max_tokens=%d max_tool_rounds=%d",
-		c.DebugLevel, c.CacheDir, c.OutputDir,
+		"config: log_level=%s cache=%s model=%s max_tokens=%d max_tool_rounds=%d",
+		c.DebugLevel, c.CacheDir,
 		c.Model, c.MaxTokens, c.MaxToolRounds,
 	)
 
@@ -216,9 +214,6 @@ func (c *Config) setDefaults() {
 
 	if c.CacheDir == "" {
 		c.CacheDir = DefaultCacheDir
-	}
-	if c.OutputDir == "" {
-		c.OutputDir = DefaultOutputDir
 	}
 	if c.Model == "" {
 		c.Model = DefaultModel

@@ -8,7 +8,7 @@ import (
 type Code int
 
 const (
-	RunErrorCode Code = iota
+	RunErrorCode Code = iota + 1
 	RunWarningCode
 	RunInfoCode
 	RunDebugCode

@@ -11,6 +11,7 @@ const (
 	DBFile        = "gen.db"
 	PromptsDir    = "prompts"
 	ExecDir       = "exec"
+	OutputDir     = "output"
 	VersionsDir   = ".versions"
 	FlowInputFile = "exec/flow_input"
 	MetricsFile   = "metrics.jsonl"

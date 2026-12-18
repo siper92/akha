@@ -1,9 +1,6 @@
 package cache
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/siper92/akha/projects/flow_gen/internal/service/vfs"
@@ -17,31 +14,21 @@ type Cache interface {
 	FS() vfs.FSService
 }
 
-type diskCache struct {
+type memoryCache struct {
 	fs vfs.FSService
 }
 
-var _ Cache = (*diskCache)(nil)
+var _ Cache = (*memoryCache)(nil)
 
-func New(cfg *utils.Config, flow string) (Cache, error) {
-	dir := filepath.Join(cfg.CacheDir, flow)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, fmt.Errorf("cache: create dir: %w", err)
-	}
-
-	disk, err := vfs.NewDisk(dir)
-	if err != nil {
-		return nil, fmt.Errorf("cache: open: %w", err)
-	}
-
-	return &diskCache{fs: disk}, nil
+func New(_ *utils.Config, _ string) (Cache, error) {
+	return &memoryCache{fs: vfs.NewMemory[string]()}, nil
 }
 
 func fileName(key string) string {
 	return strings.NewReplacer("/", "_", "\\", "_").Replace(key)
 }
 
-func (c *diskCache) Get(key string) (string, bool, error) {
+func (c *memoryCache) Get(key string) (string, bool, error) {
 	name := fileName(key)
 	exists, err := c.fs.Exists(name)
 	if err != nil || !exists {
@@ -56,11 +43,11 @@ func (c *diskCache) Get(key string) (string, bool, error) {
 	return value, true, nil
 }
 
-func (c *diskCache) Put(key string, value string) error {
+func (c *memoryCache) Put(key string, value string) error {
 	return c.fs.WriteFile(fileName(key), value)
 }
 
-func (c *diskCache) Delete(key string) error {
+func (c *memoryCache) Delete(key string) error {
 	name := fileName(key)
 	exists, err := c.fs.Exists(name)
 	if err != nil || !exists {
@@ -70,6 +57,6 @@ func (c *diskCache) Delete(key string) error {
 	return c.fs.DeleteFile(name)
 }
 
-func (c *diskCache) FS() vfs.FSService {
+func (c *memoryCache) FS() vfs.FSService {
 	return c.fs
 }
