@@ -46,9 +46,17 @@ func Files(fs vfs.FSService) []ai.Tool {
 			},
 		),
 		ai.NewTool(
+			"deleteFile",
+			"Delete a file.",
+			fileSchema(),
+			func(ctx context.Context, in fileInput) (string, error) {
+				return "deleted " + in.FileName, fs.DeleteFile(in.FileName)
+			},
+		),
+		ai.NewTool(
 			"readDir",
 			"List the entries of a directory, one per line, directories end with a slash.",
-			dirSchema("Directory path relative to the root directory, use . for the root directory."),
+			dirSchema(),
 			func(ctx context.Context, in dirInput) (string, error) {
 				entries, err := fs.ReadDir(in.DirName)
 				if err != nil {
@@ -60,23 +68,15 @@ func Files(fs vfs.FSService) []ai.Tool {
 		ai.NewTool(
 			"createDir",
 			"Create a directory with its missing parents.",
-			dirSchema("Directory path relative to the root directory."),
+			dirSchema(),
 			func(ctx context.Context, in dirInput) (string, error) {
 				return "created " + in.DirName, fs.CreateDir(in.DirName)
 			},
 		),
 		ai.NewTool(
-			"deleteFile",
-			"Delete a file.",
-			fileSchema(),
-			func(ctx context.Context, in fileInput) (string, error) {
-				return "deleted " + in.FileName, fs.DeleteFile(in.FileName)
-			},
-		),
-		ai.NewTool(
 			"deleteDir",
 			"Delete a directory with everything in it. The root directory can't be deleted.",
-			dirSchema("Directory path relative to the root directory."),
+			dirSchema(),
 			func(ctx context.Context, in dirInput) (string, error) {
 				return "deleted " + in.DirName, fs.DeleteDir(in.DirName)
 			},
@@ -95,9 +95,9 @@ func fileSchema() ai.Schema {
 	}
 }
 
-func dirSchema(description string) ai.Schema {
+func dirSchema() ai.Schema {
 	return ai.Schema{
-		Properties: map[string]any{"dirName": stringType(description)},
+		Properties: map[string]any{"dirName": stringType("Directory path relative to the root directory.")},
 		Required:   []string{"dirName"},
 	}
 }

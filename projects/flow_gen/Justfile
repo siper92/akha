@@ -26,6 +26,10 @@ gen-sqlc: up
 [group('dev')]
 gen: clear gen-sqlc
 
+[group('dev')]
+source-map:
+    go run ./cmd/utils source-map --path ./ --output _env/.dev_cache/ --with-private
+
 [group('run')]
 site-flow file="_env/_exmp/static/exmp_lvl1.md":
     go run ./cmd/gen site "{{file}}" --debug

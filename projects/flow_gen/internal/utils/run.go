@@ -14,7 +14,7 @@ const (
 	RunDebugCode
 )
 
-func StopRun[T any](res T, errV error) T {
+func MustVal[T any](res T, errV error) T {
 	if errV != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "Error: %v\n", errV)
 		os.Exit(int(RunErrorCode))
@@ -27,8 +27,9 @@ func RunPanic(mes string, args ...any) {
 	panic(fmt.Sprintf(mes, args...))
 }
 
-func RunError(err error) {
+func StopOnError(err error) {
 	if err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(int(RunErrorCode))
 	}
 }

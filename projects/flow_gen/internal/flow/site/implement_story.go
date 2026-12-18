@@ -77,7 +77,7 @@ func (st *storyStep) runTask(ctx context.Context, s *service.FlowService, task d
 func (st *storyStep) implement(ctx context.Context, s *service.FlowService, task db_sdk.FlowTask) error {
 	id := st.taskFileID(task)
 	prompt := st.prompt(task)
-	if err := s.Cache().WriteFile(ctx, inputFile(id), prompt); err != nil {
+	if err := s.Cache().WriteFile(inputFile(id), prompt); err != nil {
 		return err
 	}
 
@@ -89,7 +89,7 @@ func (st *storyStep) implement(ctx context.Context, s *service.FlowService, task
 	saveCtx := context.WithoutCancel(ctx)
 	return errors.Join(
 		err,
-		s.Cache().WriteFile(saveCtx, outputFile(id), resp.Text),
+		s.Cache().WriteFile(outputFile(id), resp.Text),
 		s.Metrics().Task(saveCtx, st.scope(task), resp, duration),
 	)
 }

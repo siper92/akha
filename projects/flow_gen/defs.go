@@ -5,8 +5,15 @@ import (
 )
 
 //go:embed _defs/db/schema.sql
-var Schema string
+var schema string
+
+func GetSchema() string {
+	return schema
+}
 
 //
 ////go:embed _defs/flow.yaml
 //var FlowDef string
+//func GetFlowDef() string {
+//	return FlowDef
+//}
