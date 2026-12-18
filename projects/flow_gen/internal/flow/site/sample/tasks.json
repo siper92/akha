@@ -1,0 +1,30 @@
+{
+  "stories": [
+    {
+      "story_name": "Home page",
+      "story_definition": "Create the shared styles and the home page.",
+      "story_aim": "A visitor understands the product at first glance.",
+      "tasks": [
+        {
+          "task_name": "Shared styles",
+          "task_definition": "Create assets/style.css with the colors, the typography and a responsive container."
+        },
+        {
+          "task_name": "Home markup",
+          "task_definition": "Create index.html with a headline, a short description and a link to contact.html."
+        }
+      ]
+    },
+    {
+      "story_name": "Contact page",
+      "story_definition": "Create the page with the contact form.",
+      "story_aim": "A visitor can send a message.",
+      "tasks": [
+        {
+          "task_name": "Contact form",
+          "task_definition": "Create contact.html with name, email and message fields and a mailto action."
+        }
+      ]
+    }
+  ]
+}
