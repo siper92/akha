@@ -1,0 +1,21 @@
+{{define "search"}}{{template "layout_head" .}}
+<div class="search-page">
+  {{if .Searched}}
+    {{if .Results}}
+    <ul class="search-results">
+      {{range .Results}}
+      <li><a href="{{.URL}}">
+        <div class="result-title">{{.Title}}</div>
+        {{if .Path}}<div class="result-path">{{.Path}}</div>{{end}}
+        {{if .Meta}}<div class="result-meta">{{.Meta}}</div>{{end}}
+      </a></li>
+      {{end}}
+    </ul>
+    {{else}}
+    <div class="search-empty">No results for "{{.Query}}"</div>
+    {{end}}
+  {{else}}
+  <div class="search-empty">Type a query to search steps, documents, stories and tasks.</div>
+  {{end}}
+</div>
+{{template "layout_foot" .}}{{end}}

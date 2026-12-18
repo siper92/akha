@@ -14,18 +14,36 @@ type Querier interface {
 	FinishFlowRun(ctx context.Context, arg FinishFlowRunParams) error
 	FinishFlowStep(ctx context.Context, arg FinishFlowStepParams) error
 	FinishFlowTask(ctx context.Context, arg FinishFlowTaskParams) error
+	GetFileVersion(ctx context.Context, arg GetFileVersionParams) (FileVersion, error)
+	GetFlowRunByID(ctx context.Context, id int64) (FlowRun, error)
 	GetFlowRunByName(ctx context.Context, name string) (FlowRun, error)
+	GetRunContextByName(ctx context.Context, name string) (RunContext, error)
+	InsertAICall(ctx context.Context, arg InsertAICallParams) error
+	InsertFileVersion(ctx context.Context, arg InsertFileVersionParams) (FileVersion, error)
 	InsertFlowRun(ctx context.Context, name string) (FlowRun, error)
 	InsertFlowStory(ctx context.Context, arg InsertFlowStoryParams) (int64, error)
 	InsertFlowTask(ctx context.Context, arg InsertFlowTaskParams) (int64, error)
 	InsertMetric(ctx context.Context, arg InsertMetricParams) error
+	InsertRunContext(ctx context.Context, arg InsertRunContextParams) (RunContext, error)
+	LatestFileVersion(ctx context.Context, path string) (FileVersion, error)
+	ListFileVersions(ctx context.Context, path string) ([]FileVersion, error)
+	ListFlowRuns(ctx context.Context) ([]FlowRun, error)
 	ListFlowSteps(ctx context.Context, flowRunID int64) ([]FlowStep, error)
 	ListFlowStories(ctx context.Context, flowRunID int64) ([]FlowStory, error)
 	ListFlowTasksByStory(ctx context.Context, storyID int64) ([]FlowTask, error)
 	ListMetrics(ctx context.Context, flowRunID int64) ([]Metric, error)
+	ListRunContexts(ctx context.Context) ([]RunContext, error)
+	NextFileVersion(ctx context.Context, path string) (int64, error)
 	ReopenFlowRun(ctx context.Context, id int64) error
 	StartFlowStep(ctx context.Context, arg StartFlowStepParams) error
 	StartFlowTask(ctx context.Context, id int64) error
+	UpsertStepRunRef(ctx context.Context, arg UpsertStepRunRefParams) error
+	ViewHeadFiles(ctx context.Context) ([]FileVersion, error)
+	ViewListAICalls(ctx context.Context, arg ViewListAICallsParams) ([]AiCall, error)
+	ViewListStepFiles(ctx context.Context, stepID string) ([]FileVersion, error)
+	ViewListStepRefs(ctx context.Context, flowRunID int64) ([]ViewListStepRefsRow, error)
+	ViewSearchVersions(ctx context.Context, path string) ([]FileVersion, error)
+	ViewStepVersionCounts(ctx context.Context) ([]ViewStepVersionCountsRow, error)
 }
 
 var _ Querier = (*Queries)(nil)

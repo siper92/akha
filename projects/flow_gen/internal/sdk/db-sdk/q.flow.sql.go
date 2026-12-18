@@ -49,6 +49,24 @@ func (q *Queries) FinishFlowStep(ctx context.Context, arg FinishFlowStepParams) 
 	return err
 }
 
+const getFlowRunByID = `-- name: GetFlowRunByID :one
+SELECT id, name, status, error, start_time, end_time FROM flow_run WHERE id = ?1
+`
+
+func (q *Queries) GetFlowRunByID(ctx context.Context, id int64) (FlowRun, error) {
+	row := q.db.QueryRowContext(ctx, getFlowRunByID, id)
+	var i FlowRun
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Status,
+		&i.Error,
+		&i.StartTime,
+		&i.EndTime,
+	)
+	return i, err
+}
+
 const getFlowRunByName = `-- name: GetFlowRunByName :one
 SELECT id, name, status, error, start_time, end_time FROM flow_run
 WHERE name = ?
@@ -85,6 +103,40 @@ func (q *Queries) InsertFlowRun(ctx context.Context, name string) (FlowRun, erro
 		&i.EndTime,
 	)
 	return i, err
+}
+
+const listFlowRuns = `-- name: ListFlowRuns :many
+SELECT id, name, status, error, start_time, end_time FROM flow_run ORDER BY id DESC
+`
+
+func (q *Queries) ListFlowRuns(ctx context.Context) ([]FlowRun, error) {
+	rows, err := q.db.QueryContext(ctx, listFlowRuns)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []FlowRun
+	for rows.Next() {
+		var i FlowRun
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Status,
+			&i.Error,
+			&i.StartTime,
+			&i.EndTime,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listFlowSteps = `-- name: ListFlowSteps :many

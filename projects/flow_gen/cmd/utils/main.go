@@ -2,64 +2,79 @@ package main
 
 import (
 	"context"
-	"errors"
-	"flag"
 	"fmt"
 	"os"
+	"os/signal"
 	"path/filepath"
+	"syscall"
 	"time"
 
-	"github.com/siper92/akha/projects/flow_gen/cmd/utils/sourcemap"
+	"github.com/siper92/akha/projects/flow_gen/internal/utils"
+	"github.com/spf13/cobra"
+	"github.com/spf13/viper"
+
+	"github.com/siper92/akha/projects/flow_gen/internal/service/sourcemap"
 )
 
-var ErrUsage = errors.New("usage: akha_utils source-map --path <path> --output <output_path> [--with-private]")
+const (
+	flagPath        = "path"
+	flagOutput      = "output"
+	flagWithPrivate = "with-private"
+)
 
 func main() {
-	if err := run(context.Background(), os.Args[1:]); err != nil {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	if err := newRootCmd().ExecuteContext(ctx); err != nil {
 		fmt.Fprintln(os.Stderr, err)
+		stop()
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context, args []string) error {
-	if len(args) == 0 {
-		return ErrUsage
+func newRootCmd() *cobra.Command {
+	root := &cobra.Command{
+		Use:           "akha_utils",
+		SilenceUsage:  true,
+		SilenceErrors: true,
 	}
-	switch args[0] {
-	case "source-map":
-		return runSourceMap(ctx, args[1:])
-	}
-	return fmt.Errorf("%w: unknown command %q", ErrUsage, args[0])
+	root.AddCommand(newSourceMapCmd())
+
+	return root
 }
 
-func runSourceMap(ctx context.Context, args []string) error {
-	fs := flag.NewFlagSet("source-map", flag.ContinueOnError)
-	path := fs.String("path", "", "directory to parse recursively")
-	output := fs.String("output", "", "directory for the source map file")
-	withPrivate := fs.Bool("with-private", false, "include private funcs and types")
-	if err := fs.Parse(args); err != nil {
-		return err
+func newSourceMapCmd() *cobra.Command {
+	v := viper.New()
+	cmd := &cobra.Command{
+		Use:   "source-map",
+		Short: "write a source map of a go module",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return runSourceMap(
+				cmd.Context(),
+				v.GetString(flagPath),
+				v.GetString(flagOutput),
+				v.GetBool(flagWithPrivate),
+			)
+		},
 	}
-	if *path == "" || *output == "" {
-		return ErrUsage
-	}
+	cmd.Flags().String(flagPath, "", "directory to parse recursively")
+	cmd.Flags().String(flagOutput, "", "directory for the source map file")
+	cmd.Flags().Bool(flagWithPrivate, false, "include private funcs and types")
+	_ = cmd.MarkFlagRequired(flagPath)
+	_ = cmd.MarkFlagRequired(flagOutput)
+	_ = v.BindPFlags(cmd.Flags())
 
-	abs, err := filepath.Abs(*path)
-	if err != nil {
-		return err
-	}
+	return cmd
+}
 
-	files, err := sourcemap.NewParser().Parse(ctx, abs, sourcemap.Options{WithPrivate: *withPrivate})
-	if err != nil {
-		return err
-	}
+func runSourceMap(ctx context.Context, path string, output string, withPrivate bool) error {
+	abs := utils.StopRun(filepath.Abs(path))
+	files := utils.StopRun(sourcemap.NewParser().Parse(ctx, abs, sourcemap.Options{WithPrivate: withPrivate}))
+	data := utils.StopRun(sourcemap.NewEncoder().Encode(ctx, files))
 
-	data, err := sourcemap.NewEncoder().Encode(ctx, files)
-	if err != nil {
-		return err
-	}
-
-	return writeSourceMapFile(*output, filepath.Base(abs), data)
+	return writeSourceMapFile(output, filepath.Base(abs), data)
 }
 
 func writeSourceMapFile(output string, packageName string, data []byte) error {

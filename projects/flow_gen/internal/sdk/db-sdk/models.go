@@ -9,6 +9,40 @@ import (
 	"time"
 )
 
+type AiCall struct {
+	ID               int64     `json:"id"`
+	FlowRunID        int64     `json:"flow_run_id"`
+	StepID           string    `json:"step_id"`
+	TaskID           int64     `json:"task_id"`
+	Seq              int64     `json:"seq"`
+	Model            string    `json:"model"`
+	InputTokens      int64     `json:"input_tokens"`
+	OutputTokens     int64     `json:"output_tokens"`
+	CacheReadTokens  int64     `json:"cache_read_tokens"`
+	CacheWriteTokens int64     `json:"cache_write_tokens"`
+	ToolCalls        int64     `json:"tool_calls"`
+	Rounds           int64     `json:"rounds"`
+	DurationMs       int64     `json:"duration_ms"`
+	Error            string    `json:"error"`
+	RequestPath      string    `json:"request_path"`
+	ResponsePath     string    `json:"response_path"`
+	CreatedAt        time.Time `json:"created_at"`
+}
+
+type FileVersion struct {
+	ID           int64     `json:"id"`
+	RunContextID int64     `json:"run_context_id"`
+	Path         string    `json:"path"`
+	Version      int64     `json:"version"`
+	StepID       string    `json:"step_id"`
+	Kind         string    `json:"kind"`
+	VersionKey   string    `json:"version_key"`
+	Meta         string    `json:"meta"`
+	Checksum     string    `json:"checksum"`
+	SnapshotPath string    `json:"snapshot_path"`
+	CreatedAt    time.Time `json:"created_at"`
+}
+
 type FlowRun struct {
 	ID        int64        `json:"id"`
 	Name      string       `json:"name"`
@@ -57,4 +91,20 @@ type Metric struct {
 	MetricName  string        `json:"metric_name"`
 	MetricValue float64       `json:"metric_value"`
 	CreatedAt   time.Time     `json:"created_at"`
+}
+
+type RunContext struct {
+	ID            int64     `json:"id"`
+	Name          string    `json:"name"`
+	Kind          string    `json:"kind"`
+	LayoutVersion int64     `json:"layout_version"`
+	CreatedAt     time.Time `json:"created_at"`
+}
+
+type StepRunRef struct {
+	ID            int64  `json:"id"`
+	FlowRunID     int64  `json:"flow_run_id"`
+	StepID        string `json:"step_id"`
+	Role          string `json:"role"`
+	FileVersionID int64  `json:"file_version_id"`
 }

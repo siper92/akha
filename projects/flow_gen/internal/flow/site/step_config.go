@@ -8,6 +8,8 @@ type StepConfig struct {
 	Model        ai.AIModelLevel
 	SystemPrompt string
 	Format       map[string]any
+	MaxTasks     int
+	MaxStories   int
 }
 
 func withDefaults(cnf StepConfig, systemPrompt string, format map[string]any) StepConfig {

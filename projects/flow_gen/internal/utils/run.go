@@ -23,6 +23,10 @@ func MustVal[T any](res T, errV error) T {
 	return res
 }
 
+func StopRun[T any](res T, err error) T {
+	return MustVal(res, err)
+}
+
 func RunPanic(mes string, args ...any) {
 	panic(fmt.Sprintf(mes, args...))
 }

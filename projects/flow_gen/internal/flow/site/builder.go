@@ -1,22 +1,23 @@
 package site
 
 import (
-	"context"
 	"errors"
 	"fmt"
-	"path"
-	"slices"
 	"strings"
 
+	"context"
+
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
+	"github.com/siper92/akha/projects/flow_gen/internal/runctx"
 	db_sdk "github.com/siper92/akha/projects/flow_gen/internal/sdk/db-sdk"
 	"github.com/siper92/akha/projects/flow_gen/internal/service"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/db"
+	"github.com/siper92/akha/projects/flow_gen/internal/service/version"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/vfs"
 )
 
 func restore(ctx context.Context, sp *service.FlowService, rc RunContext, run db_sdk.FlowRun) (*BuildData, flow.StepID, error) {
-	input, err := readSaved(ctx, rc.Files, flowInputPath)
+	input, err := readFlowInput(rc)
 	if err != nil {
 		return nil, "", err
 	}
@@ -27,6 +28,7 @@ func restore(ctx context.Context, sp *service.FlowService, rc RunContext, run db
 	}
 
 	data := NewBuildData(run.ID, input)
+	data.Layout = rc.Layout
 	for _, id := range siteStepOrder {
 		row, ok := completed[id]
 		if !ok {
@@ -58,7 +60,7 @@ func completedSteps(ctx context.Context, store db.Store, runID int64) (map[flow.
 
 func restoreStep(ctx context.Context, sp *service.FlowService, rc RunContext, data *BuildData, row db_sdk.FlowStep) error {
 	id := flow.StepID(row.StepID)
-	text, err := readLastOutput(ctx, rc, id)
+	text, err := readLastOutput(sp, rc, id)
 	if err != nil {
 		return err
 	}
@@ -91,37 +93,29 @@ func restoreTaskPlan(ctx context.Context, sp *service.FlowService, data *BuildDa
 	return nil
 }
 
-// readLastOutput reads the step output from the newest execution folder that has it.
-func readLastOutput(ctx context.Context, rc RunContext, id flow.StepID) (string, error) {
-	entries, err := rc.Files.ReadDir(ctx, RunExecDir)
-	if err != nil {
-		return "", err
+func readFlowInput(rc RunContext) (string, error) {
+	if rc.Versions != nil {
+		text, err := rc.Versions.Read(runctx.FlowInputFile, 0)
+		return checkSaved(text, err, runctx.FlowInputFile)
 	}
 
-	// the execution folders are timestamps, the newest is the last by name
-	dirs := []string{}
-	for _, entry := range entries {
-		if entry.Dir {
-			dirs = append(dirs, entry.Name)
-		}
-	}
-	slices.Sort(dirs)
-	slices.Reverse(dirs)
-
-	for _, dir := range dirs {
-		text, err := readSaved(ctx, rc.Files, path.Join(RunExecDir, dir, outputFile(id)))
-		if errors.Is(err, ErrFlowData) {
-			continue
-		}
-		return text, err
-	}
-
-	return "", fmt.Errorf("%w: %s", ErrFlowData, outputFile(id))
+	text, err := rc.VirtualFS.ReadFile(runctx.FlowInputFile)
+	return checkSaved(text, err, runctx.FlowInputFile)
 }
 
-func readSaved(ctx context.Context, cache vfs.FSService, name string) (string, error) {
-	text, err := cache.ReadFile(ctx, name)
-	if errors.Is(err, vfs.ErrNotFound) {
+func readLastOutput(sp *service.FlowService, rc RunContext, id flow.StepID) (string, error) {
+	if v := sp.Versions(); v != nil {
+		name := rc.Layout.StepOutput(string(id), outputExt(id))
+		text, err := v.Read(name, 0)
+		return checkSaved(text, err, name)
+	}
+
+	text, err := sp.Cache().ReadFile(outputFile(id))
+	return checkSaved(text, err, outputFile(id))
+}
+
+func checkSaved(text string, err error, name string) (string, error) {
+	if errors.Is(err, vfs.ErrNotFound) || errors.Is(err, version.ErrNotFound) {
 		return "", fmt.Errorf("%w: %s", ErrFlowData, name)
 	}
 	if err != nil {

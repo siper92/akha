@@ -36,6 +36,40 @@ type Metric struct {
 	Value  float64
 }
 
+type FileVersionInput struct {
+	RunContextID int64
+	Path         string
+	Step         string
+	Kind         string
+	Key          string
+	Meta         string
+	Checksum     string
+	Snapshot     string
+}
+
+type CallRow = db_sdk.InsertAICallParams
+
+type RunContextStore interface {
+	EnsureRunContext(ctx context.Context, name string, kind string) (db_sdk.RunContext, error)
+	RunContext(ctx context.Context, name string) (db_sdk.RunContext, error)
+}
+
+type VersionStore interface {
+	SaveFileVersion(ctx context.Context, in FileVersionInput) (db_sdk.FileVersion, error)
+	LatestFileVersion(ctx context.Context, path string) (db_sdk.FileVersion, error)
+	FileVersion(ctx context.Context, path string, version int64) (db_sdk.FileVersion, error)
+	FileVersions(ctx context.Context, path string) ([]db_sdk.FileVersion, error)
+	BindStepVersion(ctx context.Context, flowRunID int64, stepID string, role string, fileVersionID int64) error
+	RecordCall(ctx context.Context, row CallRow) error
+}
+
+type Repository interface {
+	Store
+	RunContextStore
+	VersionStore
+	Queries() *db_sdk.Queries
+}
+
 type Store interface {
 	CreateRun(ctx context.Context, name string) (db_sdk.FlowRun, error)
 	Run(ctx context.Context, name string) (db_sdk.FlowRun, error)

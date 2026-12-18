@@ -34,3 +34,9 @@ WHERE flow_run_id = ? AND step_id = ?;
 SELECT * FROM flow_step
 WHERE flow_run_id = ?
 ORDER BY id;
+
+-- name: ListFlowRuns :many
+SELECT * FROM flow_run ORDER BY id DESC;
+
+-- name: GetFlowRunByID :one
+SELECT * FROM flow_run WHERE id = sqlc.arg(id);

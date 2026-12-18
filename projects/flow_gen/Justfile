@@ -21,10 +21,15 @@ clear:
 
 [group('dev')]
 gen-sqlc: up
-    docker exec -i akha_platform.dev bash -c "ls -ahl && sqlc generate"
+    docker exec -i akha_platform.dev bash -c "sqlc generate"
 
 [group('dev')]
-gen: clear gen-sqlc
+css-styles:
+    docker run --rm -v "{{justfile_directory()}}/internal/view/:/project" -w /project \
+      main_site-dev tailwindcss -i assets/input.css -o assets/app.css --minify
+
+[group('dev')]
+gen: clear gen-sqlc css-styles
 
 [group('dev')]
 source-map:
@@ -49,3 +54,9 @@ step-clarify:
 [group('run')]
 step-plan:
     go run ./cmd/gen site "_env/_exmp/static/exmp_lvl1.md" --step plan --debug
+
+# preview a run context in the browser, defaults to the latest run in _env/runs
+[group('run')]
+preview:
+    go run ./cmd/view "_env/_exmp/run" --addr "127.0.0.1:8088"
+# just preview site_gen_2026_12_15_11_46_19 127.0.0.1:8088

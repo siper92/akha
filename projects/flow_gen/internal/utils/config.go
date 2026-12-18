@@ -38,7 +38,19 @@ const (
 	keyDebugOutput   = "debug_output"
 	keyDebugLevel    = "debug_level"
 
+	keyRunDir           = "run_dir"
+	keyRunDB            = "run_db"
+	keySourceMapPath    = "source_map_path"
+	keySourceMapRoot    = "source_map_root"
+	keySourceMapPrivate = "source_map_private"
+	keyRecordCalls      = "record_calls"
+
 	envAPIKey = "ANTHROPIC_API_KEY"
+
+	DefaultRunDir        = "_env/runs"
+	DefaultRunDB         = "gen.db"
+	DefaultSourceMapPath = "_env/.dev_cache/source_map_flow_gen_latest.goyml"
+	DefaultSourceMapRoot = "."
 
 	DefaultCacheDir      = "_env/.cache"
 	DefaultOutputDir     = "_env/output"
@@ -80,6 +92,13 @@ type Config struct {
 	MaxToolRounds   int    `mapstructure:"max_tool_rounds"`
 	DebugOutput     string `mapstructure:"debug_output"`
 	DebugLevel      string `mapstructure:"debug_level"`
+
+	RunDir           string `mapstructure:"run_dir"`
+	RunDB            string `mapstructure:"run_db"`
+	SourceMapPath    string `mapstructure:"source_map_path"`
+	SourceMapRoot    string `mapstructure:"source_map_root"`
+	SourceMapPrivate bool   `mapstructure:"source_map_private"`
+	RecordCalls      bool   `mapstructure:"record_calls"`
 }
 
 var (
@@ -146,8 +165,23 @@ func withEnv(key string, env string) Option {
 	return func(v *viper.Viper) { _ = v.BindEnv(key, env) }
 }
 
+func withDefault(key string, value any) Option {
+	return func(v *viper.Viper) { v.SetDefault(key, value) }
+}
+
 func Load(path string, opts ...Option) (*Config, error) {
-	opts = append([]Option{withEnv(keyAPIKey, envAPIKey)}, opts...)
+	base := []Option{
+		withEnv(keyAPIKey, envAPIKey),
+		withEnv(keyRunDir, "RUN_DIR"),
+		withEnv(keyRunDB, "RUN_DB"),
+		withEnv(keySourceMapPath, "SOURCE_MAP_PATH"),
+		withEnv(keySourceMapRoot, "SOURCE_MAP_ROOT"),
+		withEnv(keySourceMapPrivate, "SOURCE_MAP_PRIVATE"),
+		withEnv(keyRecordCalls, "RECORD_CALLS"),
+		withDefault(keySourceMapPrivate, true),
+		withDefault(keyRecordCalls, true),
+	}
+	opts = append(base, opts...)
 
 	c, err := NewLoader[Config]().Load(path, opts...)
 	if err != nil {
@@ -170,7 +204,7 @@ func Get() *Config {
 		return c
 	}
 
-	c := &Config{AnthropicAPIKey: os.Getenv(envAPIKey)}
+	c := &Config{AnthropicAPIKey: os.Getenv(envAPIKey), SourceMapPrivate: true, RecordCalls: true}
 	c.setDefaults()
 
 	return c
@@ -195,6 +229,18 @@ func (c *Config) setDefaults() {
 	if c.MaxToolRounds == 0 {
 		c.MaxToolRounds = DefaultMaxToolRounds
 	}
+	if c.RunDir == "" {
+		c.RunDir = DefaultRunDir
+	}
+	if c.RunDB == "" {
+		c.RunDB = DefaultRunDB
+	}
+	if c.SourceMapPath == "" {
+		c.SourceMapPath = DefaultSourceMapPath
+	}
+	if c.SourceMapRoot == "" {
+		c.SourceMapRoot = DefaultSourceMapRoot
+	}
 	if c.DebugOutput == "" {
 		c.DebugOutput = DefaultDebugOutput
 	}
@@ -210,6 +256,18 @@ func (c *Config) validate() error {
 
 	if c.MaxToolRounds <= 0 {
 		return fmt.Errorf("%w: %s must be a positive number", ErrInvalid, keyMaxToolRounds)
+	}
+
+	if strings.TrimSpace(c.RunDir) == "" {
+		return fmt.Errorf("%w: %s must not be empty", ErrInvalid, keyRunDir)
+	}
+
+	if strings.TrimSpace(c.RunDB) == "" {
+		return fmt.Errorf("%w: %s must not be empty", ErrInvalid, keyRunDB)
+	}
+
+	if strings.TrimSpace(c.SourceMapPath) == "" {
+		return fmt.Errorf("%w: %s must not be empty", ErrInvalid, keySourceMapPath)
 	}
 
 	if !slices.Contains(debugOutputs, c.DebugOutput) {

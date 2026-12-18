@@ -2,6 +2,7 @@ package site
 
 import (
 	"github.com/siper92/akha/projects/flow_gen/internal/flow"
+	"github.com/siper92/akha/projects/flow_gen/internal/runctx"
 )
 
 var _ flow.DataStore = (*BuildData)(nil)
@@ -24,7 +25,8 @@ var stepOutputs = map[flow.StepID]flow.Key[string]{
 
 type BuildData struct {
 	*flow.MemDataStore
-	RunID int64
+	RunID  int64
+	Layout runctx.Layout
 }
 
 func NewBuildData(runID int64, input string) *BuildData {

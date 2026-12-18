@@ -1,0 +1,85 @@
+{{define "home"}}{{template "layout_head" .}}
+<div class="cols">
+  <aside class="col col-steps">
+    <h2 class="col-title">Steps</h2>
+    <ul class="step-list">
+      {{range .Steps}}
+      <li class="step-item{{if .Active}} active{{end}}">
+        <a href="{{.URL}}"><span class="step-name">{{.Name}}</span>{{if .Status}}<span class="badge {{.StatusClass}}">{{.Status}}</span>{{end}}<span class="step-meta">{{.Meta}}</span></a>
+        {{if .Children}}
+        <div class="step-children">
+          {{range .Children}}<a href="{{.URL}}"{{if .Active}} class="active"{{end}}><span>{{.Label}}</span><span>{{.Note}}</span></a>{{end}}
+        </div>
+        {{end}}
+      </li>
+      {{else}}
+      <li class="notice">No steps found in this run context.</li>
+      {{end}}
+    </ul>
+  </aside>
+
+  <main class="col col-doc">
+    {{with .Doc}}
+    <div class="doc-toolbar">
+      <div>
+        <h1 class="doc-title">{{.Title}}</h1>
+        {{if .Path}}<div class="doc-path">{{.Path}}{{if .Version}} @ v{{.Version}}{{end}}</div>{{end}}
+      </div>
+      <div class="doc-actions">
+        {{if .VersionOptions}}
+        <form class="version-select" method="get" action="/">
+          {{if $.Run}}<input type="hidden" name="run" value="{{$.Run}}">{{end}}
+          {{if $.FilterKey}}<input type="hidden" name="f" value="{{$.FilterKey}}">{{end}}
+          <label>Version
+            <select name="key">
+              {{range .VersionOptions}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}
+            </select>
+          </label>
+          <button class="btn" type="submit">Show</button>
+        </form>
+        {{end}}
+        {{if .EditURL}}<a class="btn btn-primary" href="{{.EditURL}}">Edit</a>{{end}}
+      </div>
+    </div>
+    {{if .Tabs}}
+    <nav class="tabs">
+      {{range .Tabs}}<a href="{{.URL}}"{{if .Active}} class="active" aria-current="page"{{end}}>{{.Label}}</a>{{end}}
+    </nav>
+    {{end}}
+    {{if $.Cards.Show}}
+    {{if $.Cards.Filters}}
+    <div class="filters">
+      <span class="filters-label">Status</span>
+      {{range $.Cards.Filters}}<a href="{{.URL}}"{{if .Active}} class="active"{{end}}>{{.Label}}</a>{{end}}
+    </div>
+    {{end}}
+    <div class="cards">
+      {{range $.Cards.Items}}
+      <article class="card{{if .Story}} card-story{{end}}">
+        <div class="card-header">
+          <h3 class="card-title">{{if .URL}}<a href="{{.URL}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}</h3>
+          {{if .Status}}<span class="badge {{.StatusClass}}">{{.Status}}</span>{{end}}
+        </div>
+        {{if .Meta}}<div class="card-meta">{{.Meta}}</div>{{end}}
+        {{if .Body}}<div class="card-body">{{.Body}}</div>{{end}}
+      </article>
+      {{else}}
+      <div class="notice">Nothing to show for this selection.</div>
+      {{end}}
+    </div>
+    {{end}}
+    <div class="doc-body">
+      {{if .Message}}<p class="notice">{{.Message}}</p>{{end}}
+      {{if .HTML}}<div class="doc">{{.HTML}}</div>{{end}}
+    </div>
+    {{end}}
+  </main>
+
+  <aside class="col col-outline">
+    <h2 class="col-title">{{.OutlineTitle}}</h2>
+    <nav class="outline">
+      {{range .Outline}}<a class="outline-item level-{{.Level}}" href="{{.Anchor}}">{{.Title}}</a>{{else}}<span class="outline-item">No headings</span>{{end}}
+    </nav>
+  </aside>
+</div>
+{{template "layout_foot" .}}{{end}}

@@ -35,7 +35,7 @@ type record struct {
 }
 
 func NewRecorder(ctx context.Context, runID int64, store db.Store, files vfs.FSService) (*Recorder, error) {
-	content, err := files.ReadFile(ctx, FileName)
+	content, err := files.ReadFile(FileName)
 	if err != nil && !errors.Is(err, vfs.ErrNotFound) {
 		return nil, fmt.Errorf("metrics: read: %w", err)
 	}
@@ -133,7 +133,7 @@ func (r *Recorder) save(ctx context.Context, scope Scope, resp ai.Response, dura
 		r.content += string(line) + "\n"
 	}
 
-	if err := r.files.WriteFile(ctx, FileName, r.content); err != nil {
+	if err := r.files.WriteFile(FileName, r.content); err != nil {
 		return fmt.Errorf("metrics: write: %w", err)
 	}
 	return nil

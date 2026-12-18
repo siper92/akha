@@ -1,0 +1,10 @@
+{{define "header"}}
+<header class="app-header">
+  <a class="app-logo" href="/"><span class="app-logo-mark">F</span><span>flow<small>{{.Context}}</small></span></a>
+  <form class="app-search" action="/search" method="get" role="search">
+    {{if .Run}}<input type="hidden" name="run" value="{{.Run}}">{{end}}
+    <input type="search" name="q" value="{{.Query}}" placeholder="Search steps, documents, stories and tasks" aria-label="Search">
+    <button type="submit">Search</button>
+  </form>
+</header>
+{{end}}

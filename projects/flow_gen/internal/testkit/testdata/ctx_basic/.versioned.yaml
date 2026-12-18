@@ -1,0 +1,65 @@
+schema: 1
+context: ctx_basic
+kind: site
+files:
+  - path: exec/ctx_basic/clarify_input.md
+    step: clarify
+    kind: input
+    head: 1
+    versions:
+      - version: 1
+        key: "kind[input],step[clarify],v[1]"
+        meta: "by[test]"
+        checksum: "fixture-clarify-input-v1"
+        snapshot: ".versions/exec/ctx_basic/clarify_input.md/v1.md"
+        created: 2026-12-18T10:01:00Z
+  - path: exec/ctx_basic/clarify_output.md
+    step: clarify
+    kind: output
+    head: 1
+    versions:
+      - version: 1
+        key: "kind[output],step[clarify],v[1]"
+        meta: "by[test]"
+        checksum: "fixture-clarify-output-v1"
+        snapshot: ".versions/exec/ctx_basic/clarify_output.md/v1.md"
+        created: 2026-12-18T10:02:00Z
+  - path: exec/flow_input
+    step: ""
+    kind: input
+    head: 1
+    versions:
+      - version: 1
+        key: "kind[input],v[1]"
+        meta: "by[init]"
+        checksum: "fixture-flow-input-v1"
+        snapshot: ".versions/exec/flow_input/v1"
+        created: 2026-12-18T10:00:00Z
+  - path: prompts/1.clarify/clarify.md
+    step: clarify
+    kind: def
+    head: 1
+    versions:
+      - version: 1
+        key: "kind[def],step[clarify],v[1]"
+        meta: "by[init]"
+        checksum: "fixture-clarify-def-v1"
+        snapshot: ".versions/prompts/1.clarify/clarify.md/v1.md"
+        created: 2026-12-18T10:00:00Z
+  - path: prompts/2.plan/plan.md
+    step: plan
+    kind: def
+    head: 2
+    versions:
+      - version: 1
+        key: "kind[def],step[plan],v[1]"
+        meta: "by[init]"
+        checksum: "fixture-plan-def-v1"
+        snapshot: ".versions/prompts/2.plan/plan.md/v1.md"
+        created: 2026-12-18T10:00:00Z
+      - version: 2
+        key: "kind[def],step[plan],v[2]"
+        meta: "by[view],from[1]"
+        checksum: "fixture-plan-def-v2"
+        snapshot: ".versions/prompts/2.plan/plan.md/v2.md"
+        created: 2026-12-18T10:05:00Z

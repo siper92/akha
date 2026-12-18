@@ -1,0 +1,9 @@
+{{define "error"}}{{template "layout_head" .}}
+<div class="search-page">
+  <div class="notice notice-error">
+    <h1>{{.Code}}</h1>
+    <p>{{.Message}}</p>
+    <p><a class="btn" href="/">Back to viewer</a></p>
+  </div>
+</div>
+{{template "layout_foot" .}}{{end}}

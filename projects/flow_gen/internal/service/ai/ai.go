@@ -41,6 +41,10 @@ const (
 	AIModelLevelBasic    AIModelLevel = "basic"
 	AIModelLevelAdvanced AIModelLevel = "advanced"
 	AIModelLevelExpert   AIModelLevel = "expert"
+
+	LevelHaiku  = AIModelLevelBasic
+	LevelSonnet = AIModelLevelAdvanced
+	LevelOpus   = AIModelLevelExpert
 )
 
 type Usage struct {

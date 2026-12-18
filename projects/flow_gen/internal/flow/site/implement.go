@@ -27,7 +27,7 @@ func (i *implementStep) Execute(ctx context.Context, s *service.FlowService, d *
 	if err != nil {
 		return flow.Result{}, err
 	}
-	if err := s.Cache().WriteFile(ctx, inputFile(ImplementStepID), raw); err != nil {
+	if err := saveStepInput(s, d, ImplementStepID, raw); err != nil {
 		return flow.Result{}, err
 	}
 
@@ -61,7 +61,7 @@ func (i *implementStep) Execute(ctx context.Context, s *service.FlowService, d *
 	summary := summarize(result.History)
 	ImplementKey.Set(d, summary)
 
-	saveErr := s.Cache().WriteFile(context.WithoutCancel(ctx), outputFile(ImplementStepID), summary)
+	saveErr := saveStepOutput(s, d, ImplementStepID, summary)
 	if err := errors.Join(result.Err, saveErr); err != nil {
 		return flow.Result{}, err
 	}
