@@ -37,7 +37,7 @@ source-map:
 
 # init the DB of a run context, a missing path falls back to the latest context in _env/runs
 [group('dev')]
-seed path="_env/_exmp/run":
+seed path="_env/run/site_gen":
     go run ./cmd/utils seed --path "{{path}}"
 
 [group('run')]
@@ -61,7 +61,11 @@ step-plan:
     go run ./cmd/gen site "_env/_exmp/static/exmp_lvl1.md" --step plan --debug
 
 # preview a run context in the browser, defaults to the latest run in _env/runs
+[group('dev')]
+db-seed: up
+    go run ./cmd/utils seed --path _env/runs/site_gen
+
 [group('run')]
 preview:
-    go run ./cmd/view "_env/_exmp/run" --addr "127.0.0.1:8088"
+    go run ./cmd/view "_env/runs/site_gen" --addr "127.0.0.1:8088"
 # just preview site_gen_2026_12_15_11_46_19 127.0.0.1:8088

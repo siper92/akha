@@ -9,5 +9,6 @@ output/*
 .dev_cache/
 .dev_cache/*
 
+runs/site_gen_*
 
 *.db

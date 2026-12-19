@@ -1,0 +1,65 @@
+schema: 1
+context: site_gen_2026_12_19_01_59_49
+kind: site
+files:
+    - path: exec/flow_input
+      step: ""
+      kind: input
+      head: 1
+      versions:
+        - version: 1
+          key: kind[input],v[1]
+          meta: by[init]
+          checksum: dfb3b0bd9d8929bf90280a32ca49666af36fc570d93e7617b3d6fa878575d3ec
+          snapshot: .versions/exec/flow_input/v1
+          created: 2026-12-18T23:59:49Z
+    - path: prompts/1.clarify/clarify.md
+      step: clarify
+      kind: def
+      head: 1
+      versions:
+        - version: 1
+          key: kind[def],step[clarify],v[1]
+          meta: by[init]
+          checksum: 912915b42b1e6f41bb705bd31eab1b25f9a1f5cbb3dbcc4512a66b86d1ba4337
+          snapshot: .versions/prompts/1.clarify/clarify.md/v1.md
+          created: 2026-12-18T23:59:49Z
+    - path: prompts/2.plan/plan.md
+      step: plan
+      kind: def
+      head: 1
+      versions:
+        - version: 1
+          key: kind[def],step[plan],v[1]
+          meta: by[init]
+          checksum: dba41d6bde4922437fdc0fc4dd74a4b7989c6b7d320f0f5b4442decec74d8a7d
+          snapshot: .versions/prompts/2.plan/plan.md/v1.md
+          created: 2026-12-18T23:59:49Z
+    - path: prompts/3.tasks/tasks.md
+      step: tasks
+      kind: def
+      head: 2
+      versions:
+        - version: 1
+          key: kind[def],step[tasks],v[1]
+          meta: by[init]
+          checksum: e314f7fe99ca57e67ebe358cc369582d4473616721aff720bb21c2e3f629f004
+          snapshot: .versions/prompts/3.tasks/tasks.md/v1.md
+          created: 2026-12-18T23:59:49Z
+        - version: 2
+          key: kind[def],step[tasks],v[2]
+          meta: by[view],from[1],note[sdfdf]
+          checksum: 07c94e6802df16221c643cec4cff729941e637db734f700ac90dc9b3af3d6b3b
+          snapshot: .versions/prompts/3.tasks/tasks.md/v2.md
+          created: 2026-12-19T17:55:51Z
+    - path: prompts/4.implement/implement.md
+      step: implement
+      kind: def
+      head: 1
+      versions:
+        - version: 1
+          key: kind[def],step[implement],v[1]
+          meta: by[init]
+          checksum: 948c659e175cb263a66a000ca0a11901f917501b2797c592f75a049fde3c9931
+          snapshot: .versions/prompts/4.implement/implement.md/v1.md
+          created: 2026-12-18T23:59:49Z
