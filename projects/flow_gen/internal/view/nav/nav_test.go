@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/siper92/akha/projects/flow_gen/internal/versionkey"
-	"github.com/siper92/akha/projects/flow_gen/internal/view/nav"
 )
 
 func navKeyString(k versionkey.Key) string {
@@ -25,7 +24,7 @@ func TestParse(t *testing.T) {
 		"q":   {"hello"},
 	}
 
-	p, err := nav.Parse(q)
+	p, err := Parse(q)
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
@@ -42,7 +41,7 @@ func TestParse(t *testing.T) {
 }
 
 func TestParseEmpty(t *testing.T) {
-	p, err := nav.Parse(url.Values{})
+	p, err := Parse(url.Values{})
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
@@ -63,7 +62,7 @@ func TestParseInvalid(t *testing.T) {
 	}
 
 	for _, q := range cases {
-		if _, err := nav.Parse(q); !errors.Is(err, versionkey.ErrInvalidKey) {
+		if _, err := Parse(q); !errors.Is(err, versionkey.ErrInvalidKey) {
 			t.Fatalf("Parse(%v) err = %v, want ErrInvalidKey", q, err)
 		}
 	}
@@ -78,12 +77,12 @@ func TestValuesRoundTrip(t *testing.T) {
 	}
 
 	for _, q := range cases {
-		p, err := nav.Parse(q)
+		p, err := Parse(q)
 		if err != nil {
 			t.Fatalf("Parse(%v): %v", q, err)
 		}
 
-		back, err := nav.Parse(p.Values())
+		back, err := Parse(p.Values())
 		if err != nil {
 			t.Fatalf("Parse(Values()): %v", err)
 		}
@@ -97,7 +96,7 @@ func TestValuesRoundTrip(t *testing.T) {
 			t.Fatalf("url.Parse: %v", err)
 		}
 
-		fromURL, err := nav.Parse(parsedURL.Query())
+		fromURL, err := Parse(parsedURL.Query())
 		if err != nil {
 			t.Fatalf("Parse(URL query): %v", err)
 		}
@@ -109,7 +108,7 @@ func TestValuesRoundTrip(t *testing.T) {
 }
 
 func TestValuesOmitsEmpty(t *testing.T) {
-	p := nav.Params{Run: "run_a"}
+	p := Params{Run: "run_a"}
 	v := p.Values()
 
 	if v.Get("run") != "run_a" {
@@ -123,7 +122,7 @@ func TestValuesOmitsEmpty(t *testing.T) {
 }
 
 func TestWithWithout(t *testing.T) {
-	p := nav.Params{Run: "run_a"}
+	p := Params{Run: "run_a"}
 
 	p = p.With(versionkey.KeyStep, "plan").With(versionkey.KeyKind, "def")
 	if navKeyString(p.Key) != "kind[def],step[plan]" || p.Run != "run_a" {
@@ -155,13 +154,13 @@ func TestWithWithout(t *testing.T) {
 		t.Fatalf("Without(missing) = %q", navKeyString(got.Key))
 	}
 
-	empty := nav.Params{}.Without(versionkey.KeyStep)
+	empty := Params{}.Without(versionkey.KeyStep)
 	if navKeyString(empty.Key) != "" {
 		t.Fatalf("Without on empty key = %q", navKeyString(empty.Key))
 	}
 
-	escaped := nav.Params{}.With("note", "a,b")
-	back, err := nav.Parse(escaped.Values())
+	escaped := Params{}.With("note", "a,b")
+	back, err := Parse(escaped.Values())
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
@@ -171,7 +170,7 @@ func TestWithWithout(t *testing.T) {
 }
 
 func TestURL(t *testing.T) {
-	p := nav.Params{Run: "run_a"}.With(versionkey.KeyStep, "plan")
+	p := Params{Run: "run_a"}.With(versionkey.KeyStep, "plan")
 
 	u, err := url.Parse(p.URL("/edit"))
 	if err != nil {

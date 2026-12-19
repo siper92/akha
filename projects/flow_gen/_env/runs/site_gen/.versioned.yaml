@@ -2,6 +2,23 @@ schema: 1
 context: site_gen_2026_12_19_01_59_49
 kind: site
 files:
+    - path: exec/2026_12_15_11_46_19/clarify_output.md
+      step: ""
+      kind: ""
+      head: 2
+      versions:
+        - version: 1
+          key: v[1]
+          meta: by[view],from[0]
+          checksum: 6e065ae459bcb50e8c5b66c53bea65eda0cd23c0c31ea4ca026c777d4a807745
+          snapshot: .versions/exec/2026_12_15_11_46_19/clarify_output.md/v1.md
+          created: 2026-12-19T18:45:08Z
+        - version: 2
+          key: v[2]
+          meta: by[view],from[1],note[wdwff]
+          checksum: 6e065ae459bcb50e8c5b66c53bea65eda0cd23c0c31ea4ca026c777d4a807745
+          snapshot: .versions/exec/2026_12_15_11_46_19/clarify_output.md/v2.md
+          created: 2026-12-19T18:45:22Z
     - path: exec/flow_input
       step: ""
       kind: input

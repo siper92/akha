@@ -7,7 +7,6 @@ import (
 	"github.com/siper92/akha/projects/flow_gen/internal/runctx"
 	"github.com/siper92/akha/projects/flow_gen/internal/service/vfs"
 	"github.com/siper92/akha/projects/flow_gen/internal/testkit"
-	"github.com/siper92/akha/projects/flow_gen/internal/view"
 )
 
 func folderFixture(t *testing.T) string {
@@ -31,7 +30,7 @@ func folderFixture(t *testing.T) string {
 		t.Fatalf("ReadTree: %v", err)
 	}
 
-	return view.FolderMarkdown(tree, meta)
+	return FolderMarkdown(tree, meta)
 }
 
 func folderLines(md string) []string {
@@ -106,7 +105,7 @@ func TestFolderMarkdownDepthCap(t *testing.T) {
 	a := runctx.Node{Name: "a", Path: "a", Dir: true, Children: []runctx.Node{b}}
 	root := runctx.Node{Name: ".", Path: "", Dir: true, Children: []runctx.Node{a}}
 
-	md := view.FolderMarkdown(root, runctx.Meta{Context: "deep"})
+	md := FolderMarkdown(root, runctx.Meta{Context: "deep"})
 
 	if strings.Contains(md, "####") {
 		t.Fatalf("heading deeper than ### :\n%s", md)
@@ -126,7 +125,7 @@ func TestFolderMarkdownVersionedEntry(t *testing.T) {
 		{Name: "y.txt", Path: "y.txt"},
 	}}
 
-	md := view.FolderMarkdown(root, runctx.Meta{Context: "ctx"})
+	md := FolderMarkdown(root, runctx.Meta{Context: "ctx"})
 	lines := folderLines(md)
 
 	if lines[0] != "# ctx" {

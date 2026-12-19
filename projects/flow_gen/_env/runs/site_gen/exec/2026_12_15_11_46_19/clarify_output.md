@@ -125,7 +125,7 @@
 ## next step
 
 The plan step will define how this is built: the content model for cities and their sections, the page templates, the shared layout components, the build pipeline, and the packages needed. This step does not cover those details yet.
-
+werwerw
 ## assumptions
 
 - The site is in English, and the language can be extended later.

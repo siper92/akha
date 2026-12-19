@@ -3,8 +3,6 @@ package section_test
 import (
 	"strings"
 	"testing"
-
-	"github.com/siper92/akha/projects/flow_gen/internal/view/section"
 )
 
 const secDoc = "# Title\n" +
@@ -22,7 +20,7 @@ const secDoc = "# Title\n" +
 	"## Last Part!\n" +
 	"end\n"
 
-func secSlugs(secs []*section.Section) []string {
+func secSlugs(secs []*Section) []string {
 	out := []string{}
 	for _, s := range secs {
 		out = append(out, s.Slug)
@@ -40,7 +38,7 @@ func secEqual(t *testing.T, got []string, want []string) {
 }
 
 func TestParseNesting(t *testing.T) {
-	roots := section.Parse(secDoc)
+	roots := Parse(secDoc)
 	if len(roots) != 1 {
 		t.Fatalf("roots = %d, want 1", len(roots))
 	}
@@ -65,14 +63,14 @@ func TestParseNesting(t *testing.T) {
 }
 
 func TestParseCodeFenceIgnored(t *testing.T) {
-	flat := section.Flatten(section.Parse(secDoc))
+	flat := Flatten(Parse(secDoc))
 	for _, s := range flat {
 		if strings.Contains(s.Title, "not") {
 			t.Fatalf("heading inside code fence parsed: %+v", s)
 		}
 	}
 
-	dup, ok := section.Find(section.Parse(secDoc), "setup-1")
+	dup, ok := Find(Parse(secDoc), "setup-1")
 	if !ok {
 		t.Fatalf("Find(setup-1) failed")
 	}
@@ -82,16 +80,16 @@ func TestParseCodeFenceIgnored(t *testing.T) {
 }
 
 func TestFlattenOrder(t *testing.T) {
-	flat := section.Flatten(section.Parse(secDoc))
+	flat := Flatten(Parse(secDoc))
 	secEqual(t, secSlugs(flat), []string{"title", "setup", "details", "setup-1", "last-part"})
 
-	if len(section.Flatten(nil)) != 0 {
+	if len(Flatten(nil)) != 0 {
 		t.Fatalf("Flatten(nil) not empty")
 	}
 }
 
 func TestFind(t *testing.T) {
-	roots := section.Parse(secDoc)
+	roots := Parse(secDoc)
 
 	cases := []struct {
 		slug  string
@@ -106,7 +104,7 @@ func TestFind(t *testing.T) {
 	}
 
 	for _, tc := range cases {
-		s, ok := section.Find(roots, tc.slug)
+		s, ok := Find(roots, tc.slug)
 		if ok != tc.ok {
 			t.Fatalf("Find(%q) ok = %v", tc.slug, ok)
 		}
@@ -117,7 +115,7 @@ func TestFind(t *testing.T) {
 }
 
 func TestParseLevelSkips(t *testing.T) {
-	roots := section.Parse("# A\n### C\n## B\n# D\n")
+	roots := Parse("# A\n### C\n## B\n# D\n")
 	if len(roots) != 2 {
 		t.Fatalf("roots = %d, want 2", len(roots))
 	}
@@ -129,10 +127,10 @@ func TestParseLevelSkips(t *testing.T) {
 }
 
 func TestParseNoHeadings(t *testing.T) {
-	if got := section.Parse("just text\nmore text\n"); len(got) != 0 {
+	if got := Parse("just text\nmore text\n"); len(got) != 0 {
 		t.Fatalf("sections = %+v", got)
 	}
-	if got := section.Parse(""); len(got) != 0 {
+	if got := Parse(""); len(got) != 0 {
 		t.Fatalf("sections of empty doc = %+v", got)
 	}
 }
@@ -145,7 +143,7 @@ func TestSlug(t *testing.T) {
 	}
 
 	for in, want := range cases {
-		if got := section.Slug(in); got != want {
+		if got := Slug(in); got != want {
 			t.Fatalf("Slug(%q) = %q, want %q", in, got, want)
 		}
 	}
