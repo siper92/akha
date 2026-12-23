@@ -23,7 +23,7 @@ type SeedResult struct {
 	Skipped bool
 }
 
-func Seed(ctx context.Context, rc *flow.RunContext, sample bool) (SeedResult, error) {
+func Seed(ctx context.Context, rc *flow.RunContext) (SeedResult, error) {
 	if err := rc.Versions.Reconcile(); err != nil {
 		return SeedResult{}, fmt.Errorf("seed: %w", err)
 	}

@@ -42,7 +42,9 @@ func newSeedCmd() *cobra.Command {
 			}))
 			defer rc.Close()
 
-			result := utils.StopRun(site.Seed(ctx, rc, true))
+			utils.StopOnError(rc.Init(ctx))
+
+			result := utils.StopRun(site.Seed(ctx, rc))
 			utils.Info("run context: %s", rc.RootDir)
 			if result.Skipped {
 				utils.Info("seed skipped, the DB is already seeded")
